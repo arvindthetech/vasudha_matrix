@@ -877,6 +877,69 @@ select:focus-visible {
   margin-top: 0.15rem;
 }
 
+/* Google Sign-In button & footer visitor counter badges */
+.btn-vm-google {
+  background-color: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-vm-google:hover,
+.btn-vm-google:focus-visible {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #111827;
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.btn-vm-google:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.vm-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  white-space: nowrap;
+}
+
+.vm-stat-pill strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.vm-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: vmLivePulse 2s infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes vmLivePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

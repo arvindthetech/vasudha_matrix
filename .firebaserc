@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "eco-jar-9tpdm",
+    "production": "eco-jar-9tpdm"
+  }
+}

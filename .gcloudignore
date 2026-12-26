@@ -1,0 +1,16 @@
+.git/
+.env*
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+*.log
+README.md
+.editorconfig
+firestore.rules
+firebase-blueprint.json
+.firebaserc
+

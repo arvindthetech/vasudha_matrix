@@ -496,10 +496,14 @@
                 <p class="vm-hint mb-0" id="resMetaLine"></p>
               </div>
               <div class="d-flex flex-wrap gap-2 vm-no-print">
+                <button type="button" id="btnSaveCalcCloud" class="btn btn-vm-primary btn-sm">Save to Account</button>
                 <button type="button" id="btnExportCsv" class="btn btn-vm-outline btn-sm">Export CSV</button>
-                <button type="button" id="btnPrintReport" class="btn btn-vm-primary btn-sm">Print / Save PDF</button>
+                <button type="button" id="btnPrintReport" class="btn btn-vm-outline btn-sm">Print / Save PDF</button>
               </div>
             </div>
+
+            <div id="calcCloudStatus" class="alert d-none small mb-3 vm-no-print" role="alert"></div>
+            <div id="calcAuthFallback" class="mb-3 vm-no-print"></div>
 
             <div id="resWarnings" class="d-none mb-4"></div>
 

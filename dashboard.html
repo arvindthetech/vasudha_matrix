@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View your saved carbon footprint reports, compare year-over-year progress, and manage offsetting plans." />
+  <title>Dashboard | Vasudha Matrix</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="vm-page-header">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+          <div>
+            <h1>Company Sustainability Dashboard</h1>
+            <p id="dashSubtitle">Track saved carbon footprint reports, compare financial years, and manage offsetting plans.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="./calculator.html" class="btn btn-vm-primary btn-sm">+ New Calculation</a>
+            <a href="./sign_up.html" class="btn btn-vm-outline btn-sm">Edit Profile</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vm-offset-wrap">
+      <div class="container">
+        <!-- Signed-out prompt -->
+        <div id="dashSignedOut" class="vm-placeholder-card d-none">
+          <h2 class="h4 fw-bold mb-2" style="color: var(--vm-green-900);">Sign in to view your saved history</h2>
+          <p class="mb-4" style="color: var(--vm-text-muted);">
+            Sign in with Google to access your company profile, saved carbon footprint reports, and year-over-year comparisons.
+          </p>
+          <button type="button" id="btnDashGoogle" class="btn btn-vm-google d-inline-flex align-items-center gap-2 px-4 py-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.84z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.29 14.29a7.17 7.17 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4.01-3.1z"/>
+              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
+            </svg>
+            <span>Sign in with Google</span>
+          </button>
+          <div id="dashAuthFallback"></div>
+        </div>
+
+        <!-- Signed-in dashboard content -->
+        <div id="dashContent" class="d-none">
+          <div id="dashError" class="alert alert-danger d-none small mb-4" role="alert"></div>
+
+          <!-- Top KPI Summary -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="vm-kpi-card vm-kpi-card--hero">
+                <div class="vm-kpi-label">Latest Total Footprint</div>
+                <div class="vm-kpi-value" id="dashLatestTotal">—</div>
+                <div class="vm-kpi-sub" id="dashLatestMeta">No saved reports yet</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="vm-kpi-card">
+                <div class="vm-kpi-label">Saved Reports</div>
+                <div class="vm-kpi-value" id="dashCalcCount">0</div>
+                <div class="vm-kpi-sub">Across Scopes 1, 2 &amp; 3</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="vm-kpi-card">
+                <div class="vm-kpi-label">Saved Offset Plans</div>
+                <div class="vm-kpi-value" id="dashOffsetCount">0</div>
+                <div class="vm-kpi-sub" id="dashLatestBudget">No plans saved yet</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Year-over-Year Chart -->
+          <div class="vm-calc-panel mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h5 fw-bold mb-0" style="color: var(--vm-green-900);">Emissions History &amp; FY Comparison</h2>
+              <span class="vm-hint">Saved reports plotted by Scope 1, 2, and 3 (tCO₂e/year)</span>
+            </div>
+            <div class="vm-chart-box">
+              <canvas id="dashHistoryChart" aria-label="Bar chart comparing saved carbon footprint calculations by scope"></canvas>
+            </div>
+          </div>
+
+          <!-- Saved Calculations Table -->
+          <div class="vm-calc-panel mb-4">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--vm-green-900);">Saved Calculations</h2>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Company</th>
+                    <th>FY</th>
+                    <th class="text-end">Scope 1</th>
+                    <th class="text-end">Scope 2</th>
+                    <th class="text-end">Scope 3</th>
+                    <th class="text-end">Total (tCO₂e)</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashCalcBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Saved Offsetting Plans Table -->
+          <div class="vm-calc-panel">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--vm-green-900);">Saved Offsetting Plans</h2>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Portfolio</th>
+                    <th class="text-end">Footprint</th>
+                    <th class="text-end">Reduce</th>
+                    <th class="text-end">Credits</th>
+                    <th class="text-end">Est. Budget</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashOffsetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./js/layout.js" defer></script>
+  <script type="module" src="./js/dashboard-ui.js"></script>
+</body>
+</html>

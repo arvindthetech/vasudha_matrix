@@ -1,0 +1,383 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection users (ID: {uid}) -> fields:
+//     uid: string (required, immutable, == auth.uid, <= 128)
+//     email: string (required, immutable, valid email, == auth.token.email on create, <= 320)
+//     displayName: string (required, <= 120)
+//     companyName: string (required, <= 150)
+//     phone: string (required, <= 30)
+//     estdDate: string (required, <= 20)
+//     companyType: string (required, <= 40)
+//     sector: string (required, <= 60)
+//     address: string (required, <= 250)
+//     city: string (required, <= 100)
+//     state: string (required, <= 80)
+//     pinCode: string (required, <= 10)
+//     createdAt: timestamp (required, immutable, == request.time on create)
+//     updatedAt: timestamp (required, == request.time on create/update)
+//
+//   Collection calculations (ID: {calcId}) -> fields:
+//     ownerId: string (required, immutable, == auth.uid, <= 128)
+//     companyName: string (required, <= 150)
+//     sector: string (required, <= 60)
+//     state: string (required, <= 80)
+//     financialYear: string (required, 1..20)
+//     period: string (required, 1..20)
+//     gridFactor: number (required, 0..5)
+//     datasetVersion: string (required, <= 20)
+//     inputs: map (required, exact keys: org, scope1, scope2, scope3; each a bounded map of strings/numbers)
+//     totals: map (required, exact keys: scope1, scope2, scope2MarketBased, hasMarketBased, scope3, total, scope1And2, renewableEnergySharePct)
+//     intensities: map (required, exact keys: scope12PerEmployee, totalPerEmployee, scope12PerCroreINR, totalPerCroreINR; non-negative number or null)
+//     createdAt: timestamp (required, immutable, == request.time on create)
+//
+//   Collection offset_plans (ID: {planId}) -> fields:
+//     ownerId: string (required, immutable, == auth.uid, <= 128)
+//     companyName: string (required, <= 150)
+//     sourceLabel: string (required, <= 100)
+//     grossTonnes: number (required, 0..1e9)
+//     reductionPct: number (required, 0..100)
+//     residualTonnes: number (required, 0..1e9)
+//     creditsNeeded: number (required, 0..1e9)
+//     portfolioLabel: string (required, <= 120)
+//     priceTier: string (required, in ['minINR', 'midINR', 'maxINR'])
+//     rateINR: number (required, 0..1e7)
+//     annualBudgetINR: number (required, 0..1e13)
+//     createdAt: timestamp (required, immutable, == request.time on create)
+//
+//   Collection site_stats (ID: {docId}) -> server-only (firebase-admin in server.js)
+//   Collection visitor_sessions (ID: {sessionId}) -> server-only (firebase-admin in server.js)
+//
+// Access Matrix:
+//   /users/{uid}:
+//     get, delete: owner only (auth.uid == uid)
+//     list: denied (private PII)
+//     create: owner only, verified email matching auth.token.email, uid == auth.uid == uid param, isValidUser, timestamps == request.time
+//     update: owner only, isValidUser, immutable [uid, email, createdAt], updatedAt == request.time
+//   /calculations/{calcId}:
+//     get, list: owner only (resource.data.ownerId == auth.uid; client queries filter by ownerId == uid)
+//     create: authenticated owner (request.resource.data.ownerId == auth.uid), isValidCalculation, createdAt == request.time
+//     update: owner only, isValidCalculation, immutable [ownerId, createdAt]
+//     delete: owner only (resource.data.ownerId == auth.uid)
+//   /offset_plans/{planId}:
+//     get, list: owner only (resource.data.ownerId == auth.uid; client queries filter by ownerId == uid)
+//     create: authenticated owner (request.resource.data.ownerId == auth.uid), isValidOffsetPlan, createdAt == request.time
+//     update: owner only, isValidOffsetPlan, immutable [ownerId, createdAt]
+//     delete: owner only (resource.data.ownerId == auth.uid)
+//   /site_stats/{docId}: denied for all clients (server-managed via Admin SDK)
+//   /visitor_sessions/{sessionId}: denied for all clients (server-managed via Admin SDK)
+//   All other paths: denied by default
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyBoundedString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isNonNegNum(val, maxVal) {
+      return val is number && val >= 0 && val <= maxVal;
+    }
+
+    function isNonNegNumOrNull(val, maxVal) {
+      return val == null || (val is number && val >= 0 && val <= maxVal);
+    }
+
+    function isCalcInputVal(val, maxLen) {
+      return (val is string && val.size() <= maxLen) || (val is number && val >= 0 && val <= 1000000000000);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'companyName', 'phone',
+          'estdDate', 'companyType', 'sector', 'address', 'city',
+          'state', 'pinCode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'companyName', 'phone',
+          'estdDate', 'companyType', 'sector', 'address', 'city',
+          'state', 'pinCode', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyBoundedString(data.uid, 128)
+        && isValidEmail(data.email)
+        && isBoundedString(data.displayName, 120)
+        && isBoundedString(data.companyName, 150)
+        && isBoundedString(data.phone, 30)
+        && isBoundedString(data.estdDate, 20)
+        && isBoundedString(data.companyType, 40)
+        && isBoundedString(data.sector, 60)
+        && isBoundedString(data.address, 250)
+        && isBoundedString(data.city, 100)
+        && isBoundedString(data.state, 80)
+        && isBoundedString(data.pinCode, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCalcOrg(org) {
+      return org is map
+        && org.keys().hasOnly([
+          'companyName', 'sector', 'state', 'period',
+          'financialYear', 'employees', 'revenueCrore'
+        ])
+        && org.keys().size() <= 7
+        && isCalcInputVal(org.get('companyName', ''), 150)
+        && isCalcInputVal(org.get('sector', ''), 60)
+        && isCalcInputVal(org.get('state', ''), 80)
+        && isCalcInputVal(org.get('period', ''), 20)
+        && isCalcInputVal(org.get('financialYear', ''), 20)
+        && isCalcInputVal(org.get('employees', ''), 30)
+        && isCalcInputVal(org.get('revenueCrore', ''), 30);
+    }
+
+    function isValidCalcScope1(s1) {
+      return s1 is map
+        && s1.keys().hasOnly([
+          'dieselStationaryL', 'pngQty', 'pngUnit', 'lpgQty', 'lpgUnit',
+          'keroseneL', 'petrolMobileL', 'dieselMobileL', 'cngMobileKg',
+          'fleetCarKm', 'fleetVanKm', 'refrigerantType', 'refrigerantKg'
+        ])
+        && s1.keys().size() <= 13
+        && isCalcInputVal(s1.get('dieselStationaryL', ''), 30)
+        && isCalcInputVal(s1.get('pngQty', ''), 30)
+        && isCalcInputVal(s1.get('pngUnit', ''), 20)
+        && isCalcInputVal(s1.get('lpgQty', ''), 30)
+        && isCalcInputVal(s1.get('lpgUnit', ''), 20)
+        && isCalcInputVal(s1.get('keroseneL', ''), 30)
+        && isCalcInputVal(s1.get('petrolMobileL', ''), 30)
+        && isCalcInputVal(s1.get('dieselMobileL', ''), 30)
+        && isCalcInputVal(s1.get('cngMobileKg', ''), 30)
+        && isCalcInputVal(s1.get('fleetCarKm', ''), 30)
+        && isCalcInputVal(s1.get('fleetVanKm', ''), 30)
+        && isCalcInputVal(s1.get('refrigerantType', ''), 30)
+        && isCalcInputVal(s1.get('refrigerantKg', ''), 30);
+    }
+
+    function isValidCalcScope2(s2) {
+      return s2 is map
+        && s2.keys().hasOnly([
+          'gridElectricity', 'gridUnit', 'greenPowerKwh', 'solarKwh'
+        ])
+        && s2.keys().size() <= 4
+        && isCalcInputVal(s2.get('gridElectricity', ''), 30)
+        && isCalcInputVal(s2.get('gridUnit', ''), 20)
+        && isCalcInputVal(s2.get('greenPowerKwh', ''), 30)
+        && isCalcInputVal(s2.get('solarKwh', ''), 30);
+    }
+
+    function isValidCalcScope3(s3) {
+      return s3 is map
+        && s3.keys().hasOnly([
+          'flightDomesticPkm', 'flightShortPkm', 'flightLongPkm', 'railTravelPkm',
+          'taxiKm', 'hotelNights', 'commuteDaysPerYear', 'commuteOneWayKm',
+          'commuteTwoWheelerCount', 'commutePetrolCarCount', 'commuteDieselCarCount',
+          'commuteEvCarCount', 'commuteAutoCount', 'commuteBusCount',
+          'commuteMetroCount', 'freightRoadTkm', 'freightRailTkm', 'freightSeaTkm',
+          'freightAirTkm', 'wasteLandfill', 'wasteRecycled', 'wasteUnit',
+          'waterSupply', 'waterUnit'
+        ])
+        && s3.keys().size() <= 24
+        && isCalcInputVal(s3.get('flightDomesticPkm', ''), 30)
+        && isCalcInputVal(s3.get('flightShortPkm', ''), 30)
+        && isCalcInputVal(s3.get('flightLongPkm', ''), 30)
+        && isCalcInputVal(s3.get('railTravelPkm', ''), 30)
+        && isCalcInputVal(s3.get('taxiKm', ''), 30)
+        && isCalcInputVal(s3.get('hotelNights', ''), 30)
+        && isCalcInputVal(s3.get('commuteDaysPerYear', ''), 30)
+        && isCalcInputVal(s3.get('commuteOneWayKm', ''), 30)
+        && isCalcInputVal(s3.get('commuteTwoWheelerCount', ''), 30)
+        && isCalcInputVal(s3.get('commutePetrolCarCount', ''), 30)
+        && isCalcInputVal(s3.get('commuteDieselCarCount', ''), 30)
+        && isCalcInputVal(s3.get('commuteEvCarCount', ''), 30)
+        && isCalcInputVal(s3.get('commuteAutoCount', ''), 30)
+        && isCalcInputVal(s3.get('commuteBusCount', ''), 30)
+        && isCalcInputVal(s3.get('commuteMetroCount', ''), 30)
+        && isCalcInputVal(s3.get('freightRoadTkm', ''), 30)
+        && isCalcInputVal(s3.get('freightRailTkm', ''), 30)
+        && isCalcInputVal(s3.get('freightSeaTkm', ''), 30)
+        && isCalcInputVal(s3.get('freightAirTkm', ''), 30)
+        && isCalcInputVal(s3.get('wasteLandfill', ''), 30)
+        && isCalcInputVal(s3.get('wasteRecycled', ''), 30)
+        && isCalcInputVal(s3.get('wasteUnit', ''), 20)
+        && isCalcInputVal(s3.get('waterSupply', ''), 30)
+        && isCalcInputVal(s3.get('waterUnit', ''), 20);
+    }
+
+    function isValidCalcInputs(inputs) {
+      return inputs is map
+        && inputs.keys().hasAll(['org', 'scope1', 'scope2', 'scope3'])
+        && inputs.keys().hasOnly(['org', 'scope1', 'scope2', 'scope3'])
+        && isValidCalcOrg(inputs.org)
+        && isValidCalcScope1(inputs.scope1)
+        && isValidCalcScope2(inputs.scope2)
+        && isValidCalcScope3(inputs.scope3);
+    }
+
+    function isValidCalcTotals(totals) {
+      return totals is map
+        && totals.keys().hasAll([
+          'scope1', 'scope2', 'scope2MarketBased', 'hasMarketBased',
+          'scope3', 'total', 'scope1And2', 'renewableEnergySharePct'
+        ])
+        && totals.keys().hasOnly([
+          'scope1', 'scope2', 'scope2MarketBased', 'hasMarketBased',
+          'scope3', 'total', 'scope1And2', 'renewableEnergySharePct'
+        ])
+        && isNonNegNum(totals.scope1, 1000000000)
+        && isNonNegNum(totals.scope2, 1000000000)
+        && isNonNegNum(totals.scope2MarketBased, 1000000000)
+        && totals.hasMarketBased is bool
+        && isNonNegNum(totals.scope3, 1000000000)
+        && isNonNegNum(totals.total, 1000000000)
+        && isNonNegNum(totals.scope1And2, 1000000000)
+        && isNonNegNum(totals.renewableEnergySharePct, 100);
+    }
+
+    function isValidCalcIntensities(intensities) {
+      return intensities is map
+        && intensities.keys().hasAll([
+          'scope12PerEmployee', 'totalPerEmployee',
+          'scope12PerCroreINR', 'totalPerCroreINR'
+        ])
+        && intensities.keys().hasOnly([
+          'scope12PerEmployee', 'totalPerEmployee',
+          'scope12PerCroreINR', 'totalPerCroreINR'
+        ])
+        && isNonNegNumOrNull(intensities.scope12PerEmployee, 1000000000)
+        && isNonNegNumOrNull(intensities.totalPerEmployee, 1000000000)
+        && isNonNegNumOrNull(intensities.scope12PerCroreINR, 1000000000)
+        && isNonNegNumOrNull(intensities.totalPerCroreINR, 1000000000);
+    }
+
+    function isValidCalculation(data) {
+      return data.keys().hasAll([
+          'ownerId', 'companyName', 'sector', 'state', 'financialYear',
+          'period', 'gridFactor', 'datasetVersion', 'inputs', 'totals',
+          'intensities', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'companyName', 'sector', 'state', 'financialYear',
+          'period', 'gridFactor', 'datasetVersion', 'inputs', 'totals',
+          'intensities', 'createdAt'
+        ])
+        && isNonEmptyBoundedString(data.ownerId, 128)
+        && isBoundedString(data.companyName, 150)
+        && isBoundedString(data.sector, 60)
+        && isBoundedString(data.state, 80)
+        && isNonEmptyBoundedString(data.financialYear, 20)
+        && isNonEmptyBoundedString(data.period, 20)
+        && isNonNegNum(data.gridFactor, 5)
+        && isBoundedString(data.datasetVersion, 20)
+        && isValidCalcInputs(data.inputs)
+        && isValidCalcTotals(data.totals)
+        && isValidCalcIntensities(data.intensities)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOffsetPlan(data) {
+      return data.keys().hasAll([
+          'ownerId', 'companyName', 'sourceLabel', 'grossTonnes',
+          'reductionPct', 'residualTonnes', 'creditsNeeded', 'portfolioLabel',
+          'priceTier', 'rateINR', 'annualBudgetINR', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'companyName', 'sourceLabel', 'grossTonnes',
+          'reductionPct', 'residualTonnes', 'creditsNeeded', 'portfolioLabel',
+          'priceTier', 'rateINR', 'annualBudgetINR', 'createdAt'
+        ])
+        && isNonEmptyBoundedString(data.ownerId, 128)
+        && isBoundedString(data.companyName, 150)
+        && isBoundedString(data.sourceLabel, 100)
+        && isNonNegNum(data.grossTonnes, 1000000000)
+        && isNonNegNum(data.reductionPct, 100)
+        && isNonNegNum(data.residualTonnes, 1000000000)
+        && isNonNegNum(data.creditsNeeded, 1000000000)
+        && isBoundedString(data.portfolioLabel, 120)
+        && data.priceTier in ['minINR', 'midINR', 'maxINR']
+        && isNonNegNum(data.rateINR, 10000000)
+        && isNonNegNum(data.annualBudgetINR, 10000000000000)
+        && data.createdAt is timestamp;
+    }
+
+    // Private user/company profile documents
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.uid == request.auth.uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email
+        && isValidUser(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'email', 'createdAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Saved carbon footprint calculations (owner-scoped)
+    match /calculations/{calcId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidCalculation(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidCalculation(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Saved offsetting plans (owner-scoped)
+    match /offset_plans/{planId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidOffsetPlan(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidOffsetPlan(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Server-managed aggregate visitor counters & live presence (Admin SDK only)
+    match /site_stats/{docId} {
+      allow read, write: if false;
+    }
+
+    match /visitor_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

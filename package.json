@@ -1,0 +1,14 @@
+{
+  "name": "vasudha-matrix",
+  "version": "1.0.0",
+  "description": "Carbon footprint tracking and offsetting platform for Indian businesses",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  }
+}

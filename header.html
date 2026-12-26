@@ -38,11 +38,21 @@
           <li class="nav-item">
             <a class="nav-link vm-nav-link" data-page="what_we_do.html" href="./what_we_do.html">What We Do</a>
           </li>
-          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+
+          <!-- Signed-out actions -->
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0" data-auth-guest>
             <a class="btn btn-vm-outline btn-sm px-3" data-page="sign_in.html" href="./sign_in.html">Sign In</a>
           </li>
-          <li class="nav-item mt-2 mt-lg-0">
+          <li class="nav-item mt-2 mt-lg-0" data-auth-guest>
             <a class="btn btn-vm-primary btn-sm px-3" data-page="sign_up.html" href="./sign_up.html">Sign Up</a>
+          </li>
+
+          <!-- Signed-in actions -->
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-none" data-auth-user>
+            <a class="btn btn-vm-primary btn-sm px-3" data-page="dashboard.html" href="./dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item mt-2 mt-lg-0 d-none" data-auth-user>
+            <button type="button" class="btn btn-vm-outline btn-sm px-3" data-auth-logout>Sign Out</button>
           </li>
         </ul>
       </div>

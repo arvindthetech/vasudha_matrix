@@ -614,7 +614,177 @@
     el("btnExportCsv")?.addEventListener("click", downloadCsv);
     el("btnPrintReport")?.addEventListener("click", () => window.print());
 
+    // Save to Account (deferred Google Sign-In if signed out)
+    el("btnSaveCalcCloud")?.addEventListener("click", handleSaveCalculation);
+
     showStep(1);
+    maybeLoadCalculationFromQuery();
+  }
+
+  function nestedInputsToFlatState(inputs) {
+    if (!inputs || typeof inputs !== "object") return {};
+    if (!inputs.org && !inputs.scope1 && !inputs.scope2 && !inputs.scope3) {
+      return inputs;
+    }
+    const o = inputs.org || {};
+    const s1 = inputs.scope1 || {};
+    const s2 = inputs.scope2 || {};
+    const s3 = inputs.scope3 || {};
+    return {
+      org_companyName: o.companyName ?? "",
+      org_sector: o.sector ?? "",
+      org_state: o.state ?? "",
+      org_period: o.period ?? "annual",
+      org_financialYear: o.financialYear ?? "FY2025-26",
+      org_employees: o.employees ?? "",
+      org_revenueCrore: o.revenueCrore ?? "",
+      s1_dieselStationaryL: s1.dieselStationaryL ?? "",
+      s1_pngQty: s1.pngQty ?? "",
+      s1_pngUnit: s1.pngUnit ?? "m3",
+      s1_lpgQty: s1.lpgQty ?? "",
+      s1_lpgUnit: s1.lpgUnit ?? "kg",
+      s1_keroseneL: s1.keroseneL ?? "",
+      s1_petrolMobileL: s1.petrolMobileL ?? "",
+      s1_dieselMobileL: s1.dieselMobileL ?? "",
+      s1_cngMobileKg: s1.cngMobileKg ?? "",
+      s1_fleetCarKm: s1.fleetCarKm ?? "",
+      s1_fleetVanKm: s1.fleetVanKm ?? "",
+      s1_refrigerantType: s1.refrigerantType ?? "r410a",
+      s1_refrigerantKg: s1.refrigerantKg ?? "",
+      s2_gridElectricity: s2.gridElectricity ?? "",
+      s2_gridUnit: s2.gridUnit ?? "kwh",
+      s2_greenPowerKwh: s2.greenPowerKwh ?? "",
+      s2_solarKwh: s2.solarKwh ?? "",
+      s3_flightDomesticPkm: s3.flightDomesticPkm ?? "",
+      s3_flightShortPkm: s3.flightShortPkm ?? "",
+      s3_flightLongPkm: s3.flightLongPkm ?? "",
+      s3_railTravelPkm: s3.railTravelPkm ?? "",
+      s3_taxiKm: s3.taxiKm ?? "",
+      s3_hotelNights: s3.hotelNights ?? "",
+      s3_commuteDaysPerYear: s3.commuteDaysPerYear ?? "",
+      s3_commuteOneWayKm: s3.commuteOneWayKm ?? "",
+      s3_commuteTwoWheelerCount: s3.commuteTwoWheelerCount ?? "",
+      s3_commutePetrolCarCount: s3.commutePetrolCarCount ?? "",
+      s3_commuteDieselCarCount: s3.commuteDieselCarCount ?? "",
+      s3_commuteEvCarCount: s3.commuteEvCarCount ?? "",
+      s3_commuteAutoCount: s3.commuteAutoCount ?? "",
+      s3_commuteBusCount: s3.commuteBusCount ?? "",
+      s3_commuteMetroCount: s3.commuteMetroCount ?? "",
+      s3_freightRoadTkm: s3.freightRoadTkm ?? "",
+      s3_freightRailTkm: s3.freightRailTkm ?? "",
+      s3_freightSeaTkm: s3.freightSeaTkm ?? "",
+      s3_freightAirTkm: s3.freightAirTkm ?? "",
+      s3_wasteLandfill: s3.wasteLandfill ?? "",
+      s3_wasteRecycled: s3.wasteRecycled ?? "",
+      s3_wasteUnit: s3.wasteUnit ?? "tonne",
+      s3_waterSupply: s3.waterSupply ?? "",
+      s3_waterUnit: s3.waterUnit ?? "m3",
+    };
+  }
+
+  async function getFirebaseBridge() {
+    if (window.VMFirebase) return window.VMFirebase;
+    await import("./firebase-client.js");
+    return window.VMFirebase;
+  }
+
+  function showCalcCloudStatus(message, type = "info", includeDashboardLink = false) {
+    const box = el("calcCloudStatus");
+    if (!box) return;
+    box.className = `alert alert-${type} small mb-3 vm-no-print`;
+    box.textContent = message;
+    if (includeDashboardLink) {
+      box.append(" ");
+      const link = document.createElement("a");
+      link.href = "./dashboard.html";
+      link.className = "alert-link fw-semibold";
+      link.textContent = "View in Dashboard →";
+      box.appendChild(link);
+    }
+  }
+
+  async function handleSaveCalculation() {
+    const btn = el("btnSaveCalcCloud");
+    const fallbackEl = el("calcAuthFallback");
+    if (fallbackEl) fallbackEl.innerHTML = "";
+    if (!lastResult) runAndRenderResults();
+    if (!lastResult) return;
+
+    if (btn) btn.disabled = true;
+    try {
+      const fb = await getFirebaseBridge();
+      let user = fb.auth.currentUser;
+      if (!user) {
+        user = await fb.signInWithGoogle(fallbackEl);
+        if (!user) {
+          showCalcCloudStatus("Sign in with Google to save this report to your account.", "warning");
+          return;
+        }
+        await fb.ensureUserProfile(user);
+      }
+
+      const rawInputs = readInputsForEngine();
+      await fb.saveCalculationToCloud(lastResult, rawInputs);
+      showCalcCloudStatus("Calculation saved to your account.", "success", true);
+    } catch (err) {
+      const msg = err?.message || "Could not save calculation. Please try again.";
+      showCalcCloudStatus(msg, "danger");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function maybeLoadCalculationFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const calcId = params.get("load");
+    if (!calcId) return;
+
+    try {
+      const fb = await getFirebaseBridge();
+      const user = await new Promise((resolve) => {
+        const unsub = fb.onAuthStateChanged(fb.auth, (u) => {
+          unsub();
+          resolve(u);
+        });
+      });
+
+      if (!user) {
+        const notice = el("calcBannerNotice");
+        if (notice) {
+          notice.textContent = "Please sign in with Google to open a saved report.";
+          notice.classList.remove("d-none");
+        }
+        return;
+      }
+
+      const doc = await fb.getCalculationById(calcId);
+      if (!doc || !doc.inputs) {
+        const notice = el("calcBannerNotice");
+        if (notice) {
+          notice.textContent = "That saved calculation could not be found or is unavailable.";
+          notice.classList.remove("d-none");
+        }
+        return;
+      }
+
+      applyFormState(nestedInputsToFlatState(doc.inputs));
+      updateGridHint();
+      updateGridUnitLabels();
+      saveDraft();
+      showStep(5);
+      showCalcCloudStatus(
+        `Loaded saved report for ${doc.companyName || "your organization"} (${doc.financialYear || ""}).`,
+        "info",
+        true
+      );
+    } catch (err) {
+      console.error("Failed to load saved calculation:", err);
+      const notice = el("calcBannerNotice");
+      if (notice) {
+        notice.textContent = "Could not load the saved report. Please verify you are signed in to the right account.";
+        notice.classList.remove("d-none");
+      }
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

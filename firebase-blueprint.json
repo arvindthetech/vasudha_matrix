@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user and company profile stored privately per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 320 },
+        "companyName": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "estdDate": { "type": "string", "maxLength": 20 },
+        "companyType": { "type": "string", "maxLength": 40 },
+        "sector": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 250 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pinCode": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Calculation": {
+      "title": "Carbon Calculation",
+      "description": "Saved GHG Protocol Scope 1, 2, and 3 footprint calculation owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 150 },
+        "sector": { "type": "string", "maxLength": 60 },
+        "state": { "type": "string", "maxLength": 80 },
+        "financialYear": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 20 },
+        "gridFactor": { "type": "number" },
+        "inputs": { "type": "object" },
+        "totals": { "type": "object" },
+        "intensities": { "type": "object" },
+        "datasetVersion": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["ownerId", "financialYear", "period", "gridFactor", "inputs", "totals", "createdAt"]
+    },
+    "OffsetPlan": {
+      "title": "Offset Plan",
+      "description": "Saved indicative carbon offsetting budget plan owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 150 },
+        "sourceLabel": { "type": "string", "maxLength": 100 },
+        "grossTonnes": { "type": "number" },
+        "reductionPct": { "type": "number" },
+        "residualTonnes": { "type": "number" },
+        "creditsNeeded": { "type": "number" },
+        "portfolioLabel": { "type": "string", "maxLength": 120 },
+        "priceTier": { "type": "string", "maxLength": 20 },
+        "rateINR": { "type": "number" },
+        "annualBudgetINR": { "type": "number" },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["ownerId", "grossTonnes", "reductionPct", "residualTonnes", "creditsNeeded", "portfolioLabel", "priceTier", "rateINR", "annualBudgetINR", "createdAt"]
+    },
+    "SiteStats": {
+      "title": "Site Visitor Statistics",
+      "description": "Server-managed aggregate visitor counters (read-only/server-only).",
+      "type": "object",
+      "properties": {
+        "totalVisitors": { "type": "number" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["totalVisitors", "updatedAt"]
+    },
+    "VisitorSession": {
+      "title": "Visitor Session Presence",
+      "description": "Server-managed live visitor presence heartbeat records.",
+      "type": "object",
+      "properties": {
+        "lastSeen": { "type": "timestamp" },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["lastSeen", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Private user/company profile documents."
+    },
+    "/calculations/{calcId}": {
+      "schema": "Calculation",
+      "description": "Saved carbon footprint calculations filtered by ownerId."
+    },
+    "/offset_plans/{planId}": {
+      "schema": "OffsetPlan",
+      "description": "Saved carbon offsetting plans filtered by ownerId."
+    },
+    "/site_stats/{docId}": {
+      "schema": "SiteStats",
+      "description": "Server-managed aggregate visitor counter (client writes denied)."
+    },
+    "/visitor_sessions/{sessionId}": {
+      "schema": "VisitorSession",
+      "description": "Server-managed live visitor heartbeat docs (client access denied)."
+    }
+  }
+}

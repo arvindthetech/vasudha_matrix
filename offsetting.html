@@ -231,11 +231,16 @@
                 <a id="btnRequestPlan" href="mailto:vasudhamatrix@gmail.com" class="btn btn-vm-primary">
                   Request Verified Project Options
                 </a>
+                <button type="button" id="btnSaveOffsetCloud" class="btn btn-vm-outline btn-sm">
+                  Save Plan to Account
+                </button>
                 <div class="d-flex gap-2">
                   <button type="button" id="btnExportOffsetCsv" class="btn btn-vm-outline btn-sm flex-fill">Export CSV</button>
                   <button type="button" id="btnPrintOffset" class="btn btn-vm-outline btn-sm flex-fill">Print / PDF</button>
                 </div>
               </div>
+              <div id="offsetCloudStatus" class="alert d-none small mt-3 mb-0 vm-no-print" role="alert"></div>
+              <div id="offsetAuthFallback" class="vm-no-print"></div>
             </div>
           </div>
         </div>

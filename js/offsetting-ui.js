@@ -453,6 +453,85 @@
 
     el("btnExportOffsetCsv")?.addEventListener("click", exportCsv);
     el("btnPrintOffset")?.addEventListener("click", () => window.print());
+    el("btnSaveOffsetCloud")?.addEventListener("click", handleSaveOffsetPlan);
+  }
+
+  async function getFirebaseBridge() {
+    if (window.VMFirebase) return window.VMFirebase;
+    await import("./firebase-client.js");
+    return window.VMFirebase;
+  }
+
+  function showOffsetCloudStatus(message, type = "info", includeDashboardLink = false) {
+    const box = el("offsetCloudStatus");
+    if (!box) return;
+    box.className = `alert alert-${type} small mt-3 mb-0 vm-no-print`;
+    box.textContent = message;
+    if (includeDashboardLink) {
+      box.append(" ");
+      const link = document.createElement("a");
+      link.href = "./dashboard.html";
+      link.className = "alert-link fw-semibold";
+      link.textContent = "View in Dashboard →";
+      box.appendChild(link);
+    }
+  }
+
+  async function handleSaveOffsetPlan() {
+    const btn = el("btnSaveOffsetCloud");
+    const fallbackEl = el("offsetAuthFallback");
+    if (fallbackEl) fallbackEl.innerHTML = "";
+
+    const grossTonnes = getSelectedGrossTonnes();
+    if (grossTonnes <= 0) {
+      showOffsetCloudStatus("Enter a footprint greater than 0 tCO₂e before saving a plan.", "warning");
+      return;
+    }
+
+    const reductionPct = Number(el("reductionSlider")?.value || 0);
+    const reductionTonnes = grossTonnes * (reductionPct / 100);
+    const residualTonnes = Math.max(0, grossTonnes - reductionTonnes);
+    const creditsNeeded = Math.ceil(residualTonnes);
+    const rateINR = getEffectiveRatePerTonne();
+    const annualBudgetINR = creditsNeeded * rateINR;
+    const companyName = linkedResult?.metadata.companyName || "My Organization";
+    const sourceLabel =
+      useManualMode || !linkedResult
+        ? "Manual Entry"
+        : `Calculator (${linkedResult.metadata.financialYear})`;
+    const portfolioLabel = el("sumPortfolioLabel")?.textContent || "Custom Portfolio";
+
+    if (btn) btn.disabled = true;
+    try {
+      const fb = await getFirebaseBridge();
+      let user = fb.auth.currentUser;
+      if (!user) {
+        user = await fb.signInWithGoogle(fallbackEl);
+        if (!user) {
+          showOffsetCloudStatus("Sign in with Google to save this plan to your account.", "warning");
+          return;
+        }
+        await fb.ensureUserProfile(user);
+      }
+
+      await fb.saveOffsetPlanToCloud({
+        companyName,
+        sourceLabel,
+        grossTonnes: Number(grossTonnes.toFixed(4)),
+        reductionPct,
+        residualTonnes: Number(residualTonnes.toFixed(4)),
+        creditsNeeded,
+        portfolioLabel,
+        priceTier,
+        rateINR: Math.round(rateINR),
+        annualBudgetINR: Math.round(annualBudgetINR),
+      });
+      showOffsetCloudStatus("Offsetting plan saved to your account.", "success", true);
+    } catch (err) {
+      showOffsetCloudStatus(err?.message || "Could not save plan. Please try again.", "danger");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
