@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Vasudha Matrix Carbon Offsetting — guidance and verified offsetting options for businesses are under development." />
-  <title>Offsetting | Vasudha Matrix</title>
+  <meta name="description" content="Plan carbon offsetting connected directly to your Vasudha Matrix calculator results. Explore Verra VCS, Gold Standard, and India's CCTS with indicative 2026 budget estimates." />
+  <title>Carbon Offsetting | Vasudha Matrix</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,22 +16,334 @@
   <div id="site-header"></div>
 
   <main>
-    <section class="vm-placeholder-section">
+    <section class="vm-page-header">
       <div class="container">
-        <div class="vm-placeholder-card">
-          <div class="vm-status-pill">
-            <span class="vm-status-dot" aria-hidden="true"></span>
-            In Development
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+          <div>
+            <h1>Carbon Offsetting Planner</h1>
+            <p>
+              Turn your residual emissions into an actionable offsetting strategy—automatically synced with your <strong>Carbon Calculator</strong> results, with indicative 2026 India market estimates.
+            </p>
           </div>
-          <h1 class="fw-bold mb-3" style="color: var(--vm-green-900);">Carbon Offsetting Coming Soon</h1>
-          <p class="mb-4" style="color: var(--vm-text-muted);">
-            We are working on resources to help businesses understand carbon reduction versus offsetting and explore verified sustainability projects.
-          </p>
-          <div class="d-flex flex-wrap gap-3 justify-content-center">
-            <a href="./what_we_do.html" class="btn btn-vm-primary">Explore What We Do</a>
-            <a href="./index.html" class="btn btn-vm-outline">Back to Home</a>
+          <div class="d-flex flex-wrap gap-2 vm-no-print">
+            <a href="./calculator.html" class="btn btn-vm-outline btn-sm">Open Carbon Calculator</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="vm-offset-wrap">
+      <div class="container">
+        <!-- Source Banner: Synced vs Empty -->
+        <div id="linkedBanner" class="vm-source-banner mb-4 d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="small fw-bold text-uppercase" style="color: var(--vm-green-800); letter-spacing: 0.03em;">
+                Synced from Carbon Calculator
+              </div>
+              <div class="fw-bold" id="linkedCompany">Your Organization</div>
+              <div class="vm-hint" id="linkedMeta"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 vm-no-print">
+              <button type="button" id="btnRefreshSync" class="btn btn-vm-outline btn-sm">Refresh Sync</button>
+              <a href="./calculator.html" class="btn btn-vm-primary btn-sm">Edit Calculator Data</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="emptyBanner" class="vm-source-banner vm-source-banner--empty mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="fw-bold" style="color: var(--vm-green-900);">No calculator results found yet</div>
+              <div class="vm-hint">
+                Run the Carbon Calculator (or load sample data there) to import your Scope 1, 2, and 3 footprint automatically—or enter a manual <strong>tCO₂e</strong> figure below.
+              </div>
+            </div>
+            <a href="./calculator.html" class="btn btn-vm-primary btn-sm vm-no-print">Calculate Footprint First →</a>
+          </div>
+        </div>
+
+        <!-- Planner Grid -->
+        <div class="row g-4 align-items-start">
+          <!-- Left column: Controls & Project Cards -->
+          <div class="col-lg-8 d-flex flex-column gap-4">
+            <!-- Step A: Footprint Scope & Reduction First -->
+            <div class="vm-calc-panel">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--vm-green-900);">1. Define Residual Emissions</h2>
+                <button type="button" id="btnToggleManual" class="btn btn-outline-secondary btn-sm vm-no-print">
+                  Enter Manually
+                </button>
+              </div>
+
+              <!-- Scope Checkboxes (shown when linked) -->
+              <div id="scopeSelectionWrap" class="d-none mb-4">
+                <p class="vm-hint mb-2">Choose which scopes to include in your offsetting plan:</p>
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="vm-subcard d-flex align-items-center gap-2 py-2 px-3 w-100" style="cursor: pointer;">
+                      <input type="checkbox" class="form-check-input mt-0" id="chkScope1" checked />
+                      <span>
+                        <strong class="d-block small">Scope 1</strong>
+                        <span class="vm-hint" id="lblScope1Val">0.00 tCO₂e</span>
+                      </span>
+                    </label>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="vm-subcard d-flex align-items-center gap-2 py-2 px-3 w-100" style="cursor: pointer;">
+                      <input type="checkbox" class="form-check-input mt-0" id="chkScope2" checked />
+                      <span>
+                        <strong class="d-block small">Scope 2</strong>
+                        <span class="vm-hint" id="lblScope2Val">0.00 tCO₂e</span>
+                      </span>
+                    </label>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="vm-subcard d-flex align-items-center gap-2 py-2 px-3 w-100" style="cursor: pointer;">
+                      <input type="checkbox" class="form-check-input mt-0" id="chkScope3" checked />
+                      <span>
+                        <strong class="d-block small">Scope 3</strong>
+                        <span class="vm-hint" id="lblScope3Val">0.00 tCO₂e</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="marketBasedToggleWrap" class="form-check mt-3 d-none">
+                  <input class="form-check-input" type="checkbox" id="chkUseMarketBased" />
+                  <label class="form-check-label small" for="chkUseMarketBased">
+                    Use <strong>Market-based Scope 2</strong> (<span id="lblScope2MktVal">0.00 tCO₂e</span>) reflecting contracted green power / RECs
+                  </label>
+                </div>
+              </div>
+
+              <!-- Manual Entry Fallback -->
+              <div id="manualInputWrap" class="mb-4">
+                <label for="manualTonnesInput" class="form-label fw-semibold">Annual Emissions to Plan (tCO₂e / year)</label>
+                <input
+                  type="number"
+                  id="manualTonnesInput"
+                  class="form-control"
+                  style="max-width: 280px;"
+                  min="0"
+                  step="any"
+                  value="100"
+                  placeholder="e.g., 100"
+                />
+                <div class="vm-hint mt-1">1 carbon credit = 1 metric tonne of CO₂e reduced or removed.</div>
+              </div>
+
+              <!-- Reduction-First Slider -->
+              <div class="vm-subcard">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label for="reductionSlider" class="fw-semibold small mb-0">
+                    Internal Reduction Target (before offsetting)
+                  </label>
+                  <span class="badge rounded-pill" style="background-color: var(--vm-green-800);" id="reductionPctLabel">20%</span>
+                </div>
+                <input type="range" class="form-range" id="reductionSlider" min="0" max="80" step="5" value="20" />
+                <div class="d-flex justify-content-between vm-hint">
+                  <span>0% (Offset all now)</span>
+                  <span>20–40% (Recommended)</span>
+                  <span>80% (Deep reduction)</span>
+                </div>
+                <p class="vm-hint mt-2 mb-0">
+                  Best practice under GHG Protocol &amp; SBTi: prioritize direct cuts (energy efficiency, solar, fleet EVs) first, then offset only hard-to-abate residual emissions.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step B: Choose Project Type & Price Tier -->
+            <div class="vm-calc-panel">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h2 class="h5 fw-bold mb-1" style="color: var(--vm-green-900);">2. Choose Offset Project Type</h2>
+                  <p class="vm-hint mb-0">Select a single category or apply a diversified India portfolio mix.</p>
+                </div>
+                <button type="button" id="btnBalancedMix" class="btn btn-vm-outline btn-sm vm-no-print">
+                  Balanced India Mix
+                </button>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-3 vm-no-print">
+                <span class="small fw-semibold" style="color: var(--vm-text-muted);">Indicative Price Assumption:</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Price tier">
+                  <button type="button" class="btn btn-vm-outline" data-price-tier="minINR">Conservative (Low)</button>
+                  <button type="button" class="btn btn-vm-outline active" data-price-tier="midINR">Market Mid</button>
+                  <button type="button" class="btn btn-vm-outline" data-price-tier="maxINR">High Integrity (High)</button>
+                </div>
+              </div>
+
+              <div id="projectCardsGrid" class="row g-3"></div>
+
+              <p class="vm-hint mt-3 mb-0">
+                <strong>Pricing Disclaimer:</strong> Rates shown are <em>indicative 2026 voluntary market estimates</em> (based on published MSCI, Sylvera, and India voluntary deal ranges, illustrative ₹85/USD). Actual quotes depend on vintage, volume, registry, and independent quality rating.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right column: Live Budget Summary -->
+          <div class="col-lg-4">
+            <div class="vm-calc-panel sticky-lg-top" style="top: 1.5rem;">
+              <div class="vm-kpi-card vm-kpi-card--hero mb-3">
+                <div class="vm-kpi-label">Indicative Annual Budget</div>
+                <div class="vm-kpi-value" id="sumAnnualCost">₹0</div>
+                <div class="vm-kpi-sub" id="sumAnnualCostLakh">≈ $0 / yr</div>
+              </div>
+
+              <div class="d-flex flex-column gap-2 small mb-3">
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Selected Footprint</span>
+                  <strong><span id="sumGrossTonnes">0.00</span> tCO₂e</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Target Internal Reduction</span>
+                  <strong style="color: var(--vm-green-700);">−<span id="sumReduceTonnes">0.00</span> tCO₂e</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Residual to Offset</span>
+                  <strong><span id="sumOffsetTonnes">0.00</span> tCO₂e</strong>
+                </div>
+                <hr class="my-1" />
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Credits Needed (rounded up)</span>
+                  <strong id="sumCreditsNeeded">0</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Blended Rate</span>
+                  <strong id="sumRateINR">₹0 / tCO₂e</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Monthly Equivalent</span>
+                  <strong id="sumMonthlyCost">₹0 / month</strong>
+                </div>
+              </div>
+
+              <div class="vm-subcard mb-3">
+                <div class="small fw-semibold mb-2" style="color: var(--vm-green-900);" id="sumPortfolioLabel">
+                  Clean Cookstoves &amp; Soil Carbon (100%)
+                </div>
+                <div class="vm-mix-bar mb-2" id="portfolioMixBar"></div>
+                <div class="d-flex flex-wrap gap-2" id="portfolioMixLegend"></div>
+              </div>
+
+              <div class="d-grid gap-2 vm-no-print">
+                <a id="btnRequestPlan" href="mailto:vasudhamatrix@gmail.com" class="btn btn-vm-primary">
+                  Request Verified Project Options
+                </a>
+                <div class="d-flex gap-2">
+                  <button type="button" id="btnExportOffsetCsv" class="btn btn-vm-outline btn-sm flex-fill">Export CSV</button>
+                  <button type="button" id="btnPrintOffset" class="btn btn-vm-outline btn-sm flex-fill">Print / PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mitigation Hierarchy -->
+        <section class="mt-5">
+          <h2 class="h4 fw-bold mb-3" style="color: var(--vm-green-900);">The Mitigation Hierarchy: Avoid Greenwashing</h2>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="vm-hierarchy-step">
+                <div class="vm-step-badge">1</div>
+                <h3 class="h6 fw-bold" style="color: var(--vm-green-900);">Measure Accurately</h3>
+                <p class="small mb-0" style="color: var(--vm-text-muted);">
+                  Build a repeatable Scope 1, 2, and 3 inventory from real fuel bills, DISCOM meters, and travel records before setting claims.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="vm-hierarchy-step">
+                <div class="vm-step-badge">2</div>
+                <h3 class="h6 fw-bold" style="color: var(--vm-green-900);">Reduce Inside Operations</h3>
+                <p class="small mb-0" style="color: var(--vm-text-muted);">
+                  Prioritize energy efficiency, rooftop solar, green tariffs, EV fleets, and lower-carbon logistics. Carbon credits cannot replace real cuts.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="vm-hierarchy-step">
+                <div class="vm-step-badge">3</div>
+                <h3 class="h6 fw-bold" style="color: var(--vm-green-900);">Offset Residual Emissions</h3>
+                <p class="small mb-0" style="color: var(--vm-text-muted);">
+                  Retire high-integrity, independently verified credits exclusively for hard-to-abate emissions that remain after decarbonization.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recognized Standards in India -->
+        <section class="mt-5 vm-calc-panel">
+          <h2 class="h4 fw-bold mb-2" style="color: var(--vm-green-900);">Recognized Carbon Standards &amp; India's CCTS</h2>
+          <p class="vm-hint mb-3">
+            Understanding the difference between <strong>voluntary carbon credits</strong> and <strong>domestic compliance certificates</strong> is critical before buying.
+          </p>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Standard / Scheme</th>
+                  <th>Market Type</th>
+                  <th>Typical Units</th>
+                  <th>Best Suited For</th>
+                  <th>Key Note for Indian Businesses</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-semibold">Verra (VCS)</td>
+                  <td><span class="vm-tag">Voluntary</span></td>
+                  <td>VCUs</td>
+                  <td>Large &amp; mid-market corporate offsetting, forestry, renewables</td>
+                  <td>Widely used globally; look for CCB / SD VISta co-benefit labels or ICVCM CCP alignment.</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">Gold Standard</td>
+                  <td><span class="vm-tag">Voluntary</span></td>
+                  <td>VERs</td>
+                  <td>Community projects, clean cookstoves, water, agroforestry</td>
+                  <td>Strong emphasis on UN SDG co-benefits and stakeholder consultation.</td>
+                </tr>
+                <tr>
+                  <td class="fw-semibold">India's CCTS (BEE)</td>
+                  <td><span class="vm-tag vm-tag--amber">Compliance &amp; Domestic Offset</span></td>
+                  <td>CCCs</td>
+                  <td>~490 obligated plants across 7 energy-intensive sectors</td>
+                  <td>Domestic instrument separate from VCUs/VERs; voluntary credits cannot be surrendered against CCTS targets. Exchange trading is still ramping up.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Buyer Quality Checklist -->
+        <section class="mt-5 vm-calc-panel">
+          <h2 class="h4 fw-bold mb-3" style="color: var(--vm-green-900);">5-Point Quality Checklist Before Purchasing Credits</h2>
+          <ul class="vm-checklist">
+            <li>
+              <span class="vm-check-icon" aria-hidden="true">✓</span>
+              <div><strong>Additionality:</strong> Would the emission reduction or removal have happened anyway without carbon-credit revenue?</div>
+            </li>
+            <li>
+              <span class="vm-check-icon" aria-hidden="true">✓</span>
+              <div><strong>Permanence &amp; Reversal Risk:</strong> For forestry/soil projects, check buffer pools and monitoring periods to safeguard long-term storage.</div>
+            </li>
+            <li>
+              <span class="vm-check-icon" aria-hidden="true">✓</span>
+              <div><strong>No Double Counting:</strong> Ensure each credit has a unique serial number and is permanently <em>retired</em> in your company's name on an official registry.</div>
+            </li>
+            <li>
+              <span class="vm-check-icon" aria-hidden="true">✓</span>
+              <div><strong>Independent Verification:</strong> Confirm audits were performed by an accredited third-party Validation &amp; Verification Body (VVB).</div>
+            </li>
+            <li>
+              <span class="vm-check-icon" aria-hidden="true">✓</span>
+              <div><strong>Recent Vintage &amp; Transparent Claims:</strong> Prefer recent vintages (last 3–5 years) and clearly disclose gross emissions separately from retired offsets in BRSR/ESG reports.</div>
+            </li>
+          </ul>
+        </section>
       </div>
     </section>
   </main>
@@ -40,5 +352,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
   <script src="./js/layout.js" defer></script>
+  <script src="./js/emission-factors.js" defer></script>
+  <script src="./js/calculator-engine.js" defer></script>
+  <script src="./js/offsetting-ui.js" defer></script>
 </body>
 </html>

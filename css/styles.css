@@ -760,6 +760,123 @@ select:focus-visible {
   }
 }
 
+/* Offsetting Planner & Standards */
+.vm-offset-wrap {
+  padding: 2.5rem 0 4rem;
+}
+
+.vm-source-banner {
+  background-color: var(--vm-green-50);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius);
+  padding: 1.1rem 1.35rem;
+}
+
+.vm-source-banner--empty {
+  background-color: #f8f6f0;
+  border-color: #e4dcc8;
+}
+
+.vm-project-card {
+  background-color: var(--vm-surface);
+  border: 1.5px solid var(--vm-border);
+  border-radius: var(--vm-radius);
+  padding: 1.35rem;
+  height: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.vm-project-card:hover {
+  border-color: var(--vm-green-700);
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.vm-project-card.is-selected {
+  border-color: var(--vm-green-800);
+  background-color: var(--vm-green-50);
+  box-shadow: var(--vm-shadow-sm);
+}
+
+.vm-project-price {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--vm-green-900);
+}
+
+.vm-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--vm-green-100);
+  color: var(--vm-green-900);
+}
+
+.vm-tag--neutral {
+  background-color: #edf1ef;
+  color: var(--vm-text-muted);
+}
+
+.vm-tag--amber {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.vm-mix-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: #e8eeea;
+}
+
+.vm-mix-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.vm-hierarchy-step {
+  background-color: var(--vm-surface);
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius);
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.vm-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.vm-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.vm-check-icon {
+  flex: 0 0 auto;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background-color: var(--vm-green-100);
+  color: var(--vm-green-800);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-top: 0.15rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
