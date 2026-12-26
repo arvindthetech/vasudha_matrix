@@ -14,7 +14,7 @@ Vasudha Matrix is a sustainability platform developed by Arvind Kumar Patel and 
 -Monitoring and Reporting: Establish a continuous monitoring system and generate regular reports for progress tracking.
 
 ## Usage
-As of now, the code is not available for public use as it is part of our startup. However, you can visit our website to learn more about Vashudha Matrix and its features:
+As of now, the code is not available for public use as it is part of our startup. However, you can visit our website to learn more about Vasudha Matrix and its features:
 
 ## Visit Vasudha Matrix
 - Vasudha Matrix ([Link to Website](https://arvindthetech.github.io/vasudha_matrix/))
@@ -23,7 +23,7 @@ As of now, the code is not available for public use as it is part of our startup
 If you're interested in collaborating or learning more about our project, feel free to reach out to us.
 
 ## Future Roadmap
-We have exciting plans for the future of Vashudha Matrix. Stay tuned for upcoming features and improvements.
+We have exciting plans for the future of Vasudha Matrix. Stay tuned for upcoming features and improvements.
 
 ## License
 This project is not currently licensed for public use. For inquiries about licensing or collaboration, please contact us.

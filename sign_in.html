@@ -1,56 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Please Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-    <script src="./css&js/script.js"></script>
-    <script src="https://kit.fontawesome.com/1bc6a5549a.js" crossorigin="anonymous"></script>
-    <style>
-        .cont{
-            background-color:rgb(204, 220, 207);
-        }
-        .div_1{
-            display:grid;
-            justify-content: center;
-            align-items: center;
-            height: 300px;
-            width: 300px;
-            /* border-radius: 5%; */
-            position:relative;
-            top: 150px;
-            /* border: solid 2px rgb(0, 0, 0); */
-        }
-
-        @media(max-width:780px){
-            .div_1{
-              border: none;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sign in to your Vasudha Matrix business account." />
+  <title>Sign In | Vasudha Matrix</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body class="cont">
-    <div id="header"></div>
-    <div class="div_1 container ">
-        <div class="div_21">
-            <h2 style="text-align: center;">Login</h2>
-        </div>
-        <div class="div_22">
-            <div class="div_31">
-                <label for="user_id">Username</label>
-                <input type="text" name="user_id" id="user_id" class="form-control" placeholder="Enter e-mail as username">    
+<body class="vm-auth-bg">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="vm-auth-section">
+      <div class="container">
+        <div class="vm-auth-card vm-auth-card--narrow">
+          <div class="text-center mb-4">
+            <h1>Sign In</h1>
+            <p class="mb-0" style="color: var(--vm-text-muted);">Access your Vasudha Matrix account</p>
+          </div>
+
+          <div class="vm-form-notice p-3 mb-4">
+            Preview UI: backend authentication is not connected yet.
+          </div>
+
+          <form data-vm-demo-form novalidate>
+            <div class="mb-3">
+              <label for="user_id" class="form-label fw-semibold">Email address</label>
+              <input
+                type="email"
+                name="user_id"
+                id="user_id"
+                class="form-control"
+                placeholder="name@company.com"
+                autocomplete="email"
+                required
+              />
+              <div class="invalid-feedback">Please enter a valid email address.</div>
             </div>
-            <div class="div_32">
-                <label for="password">Password</label>
-                <input type="password" name="password" id="password" class="form-control">
+
+            <div class="mb-4">
+              <label for="password" class="form-label fw-semibold">Password</label>
+              <input
+                type="password"
+                name="password"
+                id="password"
+                class="form-control"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <div class="invalid-feedback">Please enter your password.</div>
             </div>
+
+            <div class="alert alert-info d-none small mb-3" role="status" data-vm-form-status></div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-vm-primary">Sign In</button>
+              <a href="./sign_up.html" class="btn btn-vm-outline">Create New Account</a>
+            </div>
+          </form>
         </div>
-        <div class="div_23">
-            <button type="button" class="btn btn-primary">Login</button>
-            <a href="./sign_up.html"><button type="button" class="btn btn-outline-secondary">Create New Account</button></a>
-        </div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
+  <script src="./js/layout.js" defer></script>
 </body>
 </html>
