@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Vasudha Matrix Carbon Calculator — Scope 1, 2, and 3 emissions calculator for Indian businesses is under development." />
+  <meta name="description" content="Calculate your business's Scope 1, Scope 2, and Scope 3 carbon footprint using CEA India grid factors and GHG Protocol methodology." />
   <title>Carbon Calculator | Vasudha Matrix</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,23 +15,629 @@
 <body>
   <div id="site-header"></div>
 
-  <main>
-    <section class="vm-placeholder-section">
+  <main id="calculatorTop">
+    <section class="vm-page-header">
       <div class="container">
-        <div class="vm-placeholder-card">
-          <div class="vm-status-pill">
-            <span class="vm-status-dot" aria-hidden="true"></span>
-            In Development
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+          <div>
+            <h1>Business Carbon Footprint Calculator</h1>
+            <p>
+              Estimate your annual <strong>Scope 1, 2, and 3</strong> greenhouse gas emissions in <code>tCO₂e</code> using GHG Protocol structure and official India grid emission factors (CEA v22.0).
+            </p>
           </div>
-          <h1 class="fw-bold mb-3" style="color: var(--vm-green-900);">Carbon Calculator Coming Soon</h1>
-          <p class="mb-4" style="color: var(--vm-text-muted);">
-            We are building an easy-to-use calculator tailored for Indian businesses, covering fuel usage, electricity consumption, and supply chain emissions.
-          </p>
-          <div class="d-flex flex-wrap gap-3 justify-content-center">
-            <a href="./info.html" class="btn btn-vm-primary">Learn About Carbon Footprints</a>
-            <a href="./index.html" class="btn btn-vm-outline">Back to Home</a>
+          <div class="d-flex flex-wrap gap-2 vm-no-print">
+            <button type="button" id="btnLoadSample" class="btn btn-vm-outline btn-sm">Load Sample Data</button>
+            <button type="button" id="btnSampleResults" class="btn btn-vm-primary btn-sm">Preview Sample Report</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="vm-calc-wrap">
+      <div class="container">
+        <div id="calcBannerNotice" class="alert alert-success py-2 px-3 small d-none vm-no-print" role="status"></div>
+
+        <!-- Multi-Step Progress Navigation -->
+        <nav aria-label="Calculator steps">
+          <div class="vm-stepper">
+            <button type="button" class="vm-step-btn is-active" data-step-btn="1" aria-current="step">
+              <span class="vm-step-num">1</span>
+              <span>Organization</span>
+            </button>
+            <button type="button" class="vm-step-btn" data-step-btn="2">
+              <span class="vm-step-num">2</span>
+              <span>Scope 1</span>
+            </button>
+            <button type="button" class="vm-step-btn" data-step-btn="3">
+              <span class="vm-step-num">3</span>
+              <span>Scope 2</span>
+            </button>
+            <button type="button" class="vm-step-btn" data-step-btn="4">
+              <span class="vm-step-num">4</span>
+              <span>Scope 3</span>
+            </button>
+            <button type="button" class="vm-step-btn" data-step-btn="5">
+              <span class="vm-step-num">5</span>
+              <span>Results</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="vm-progress-bar-wrap" aria-hidden="true">
+          <div class="vm-progress-bar-fill" id="calcProgressFill" style="width: 20%;"></div>
+        </div>
+
+        <form id="vmCalcForm" novalidate>
+          <!-- STEP 1: Organization & Reporting Period -->
+          <div id="calc-step-1" class="vm-calc-panel">
+            <div class="mb-4">
+              <h2 class="h4 fw-bold mb-1" style="color: var(--vm-green-900);">Step 1: Organization &amp; Reporting Details</h2>
+              <p class="vm-hint mb-0">
+                Data stays in your browser (auto-saved locally). Leave optional fields blank if unavailable.
+              </p>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="org_companyName" class="form-label fw-semibold">Company Name <span class="vm-hint fw-normal">(optional)</span></label>
+                <input type="text" id="org_companyName" class="form-control" placeholder="e.g., GreenCraft Solutions Pvt. Ltd." />
+              </div>
+
+              <div class="col-md-6">
+                <label for="org_sector" class="form-label fw-semibold">Industry Sector</label>
+                <select id="org_sector" class="form-select">
+                  <option value="IT / Services">IT / Services</option>
+                  <option value="Manufacturing">Manufacturing</option>
+                  <option value="Retail / E-commerce">Retail / E-commerce</option>
+                  <option value="Logistics / Transport">Logistics / Transport</option>
+                  <option value="Hospitality / Food">Hospitality / Food</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Education">Education</option>
+                  <option value="Construction / Real Estate">Construction / Real Estate</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="org_state" class="form-label fw-semibold">Primary State / UT</label>
+                <select id="org_state" class="form-select">
+                  <option value="Delhi">Delhi</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                  <option value="Assam">Assam</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Chhattisgarh">Chhattisgarh</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Haryana">Haryana</option>
+                  <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  <option value="Jharkhand">Jharkhand</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Manipur">Manipur</option>
+                  <option value="Meghalaya">Meghalaya</option>
+                  <option value="Mizoram">Mizoram</option>
+                  <option value="Nagaland">Nagaland</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Sikkim">Sikkim</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Tripura">Tripura</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Uttarakhand">Uttarakhand</option>
+                  <option value="West Bengal">West Bengal</option>
+                  <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                  <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                  <option value="Ladakh">Ladakh</option>
+                  <option value="Lakshadweep">Lakshadweep</option>
+                  <option value="Puducherry">Puducherry</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="org_period" class="form-label fw-semibold">Input Data Period</label>
+                <select id="org_period" class="form-select">
+                  <option value="annual">Annual (Full Year — ×1)</option>
+                  <option value="half-yearly">Half-Yearly (6 Months — ×2)</option>
+                  <option value="quarterly">Quarterly (3 Months — ×4)</option>
+                  <option value="monthly">Monthly (1 Month — ×12)</option>
+                </select>
+                <div class="vm-hint mt-1">Activity figures in Steps 2–4 are automatically annualized (except employee commute).</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="org_financialYear" class="form-label fw-semibold">Financial Year (India Grid Factor)</label>
+                <select id="org_financialYear" class="form-select">
+                  <option value="FY2025-26">FY 2025–26 (0.675 kg CO₂/kWh)</option>
+                  <option value="FY2024-25">FY 2024–25 (0.710 kg CO₂/kWh)</option>
+                  <option value="FY2023-24">FY 2023–24 (0.727 kg CO₂/kWh — CCTS Baseline)</option>
+                </select>
+                <div id="gridFactorHint" class="vm-hint mt-1"></div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="org_employees" class="form-label fw-semibold">Employees <span class="vm-hint fw-normal">(optional)</span></label>
+                <input type="number" id="org_employees" class="form-control" min="0" step="1" placeholder="e.g., 50" />
+                <div class="invalid-feedback">Enter 0 or a positive number.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="org_revenueCrore" class="form-label fw-semibold">Annual Turnover (₹ Cr)</label>
+                <input type="number" id="org_revenueCrore" class="form-control" min="0" step="any" placeholder="e.g., 10" />
+                <div class="vm-hint mt-1">For BRSR intensity metric</div>
+                <div class="invalid-feedback">Enter 0 or a positive number.</div>
+              </div>
+            </div>
+
+            <div class="vm-calc-nav">
+              <button type="button" id="btnResetCalc" class="btn btn-outline-secondary btn-sm">Clear All Data</button>
+              <button type="button" class="btn btn-vm-primary" data-calc-next>Next: Scope 1 Emissions →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Scope 1 -->
+          <div id="calc-step-2" class="vm-calc-panel d-none">
+            <div class="mb-4">
+              <span class="vm-scope-chip vm-scope-chip--1 mb-2">Scope 1 • Direct Emissions</span>
+              <h2 class="h4 fw-bold mb-1" style="color: var(--vm-green-900);">Step 2: Direct Fuel &amp; Refrigerant Emissions</h2>
+              <p class="vm-hint mb-0">
+                Include fuel burned in equipment or vehicles your business owns or controls. Leave unused fields empty.
+              </p>
+            </div>
+
+            <div class="d-flex flex-column gap-4">
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Stationary Combustion (Generators, Boilers, Kitchens)</h3>
+                <p class="vm-hint mb-3">Diesel generator (DG set) fuel belongs here in Scope 1—do <strong>not</strong> double-count it under Scope 2 electricity.</p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="s1_dieselStationaryL" class="form-label fw-semibold">Diesel — DG Set / Boiler (litres)</label>
+                    <input type="number" id="s1_dieselStationaryL" class="form-control" min="0" step="any" placeholder="0" />
+                    <div class="invalid-feedback">Enter a non-negative number.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_keroseneL" class="form-label fw-semibold">Kerosene / Heating Oil (litres)</label>
+                    <input type="number" id="s1_keroseneL" class="form-control" min="0" step="any" placeholder="0" />
+                    <div class="invalid-feedback">Enter a non-negative number.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_pngQty" class="form-label fw-semibold">Natural Gas / PNG</label>
+                    <div class="input-group">
+                      <input type="number" id="s1_pngQty" class="form-control" min="0" step="any" placeholder="0" />
+                      <select id="s1_pngUnit" class="form-select" style="max-width: 145px;" aria-label="Natural gas unit">
+                        <option value="m3">m³</option>
+                        <option value="kwh">kWh (Gross CV)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_lpgQty" class="form-label fw-semibold">LPG</label>
+                    <div class="input-group">
+                      <input type="number" id="s1_lpgQty" class="form-control" min="0" step="any" placeholder="0" />
+                      <select id="s1_lpgUnit" class="form-select" style="max-width: 195px;" aria-label="LPG unit">
+                        <option value="kg">kg</option>
+                        <option value="cyl_14">Domestic (14.2 kg)</option>
+                        <option value="cyl_19">Commercial (19 kg)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Mobile Combustion (Company-Owned / Leased Vehicles)</h3>
+                <p class="vm-hint mb-3">Fuel receipts (litres/kg) are most accurate. Use distance only when fuel data isn't available.</p>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="s1_petrolMobileL" class="form-label fw-semibold">Fleet Petrol (litres)</label>
+                    <input type="number" id="s1_petrolMobileL" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s1_dieselMobileL" class="form-label fw-semibold">Fleet Diesel (litres)</label>
+                    <input type="number" id="s1_dieselMobileL" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s1_cngMobileKg" class="form-label fw-semibold">Fleet CNG (kg)</label>
+                    <input type="number" id="s1_cngMobileKg" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_fleetCarKm" class="form-label fw-semibold">Company Cars — Distance Fallback (km)</label>
+                    <input type="number" id="s1_fleetCarKm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_fleetVanKm" class="form-label fw-semibold">Company Vans ≤3.5t — Distance Fallback (km)</label>
+                    <input type="number" id="s1_fleetVanKm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Fugitive Refrigerant Leakage / Top-Ups <span class="vm-hint fw-normal">(optional)</span></h3>
+                <p class="vm-hint mb-3">Enter refrigerant mass recharged during AC or chiller servicing—even 1–2 kg significantly affects Scope 1.</p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="s1_refrigerantType" class="form-label fw-semibold">Refrigerant Gas</label>
+                    <select id="s1_refrigerantType" class="form-select">
+                      <option value="r410a">R-410A (GWP 1,924)</option>
+                      <option value="r32">R-32 (GWP 677)</option>
+                      <option value="r134a">R-134a (GWP 1,300)</option>
+                      <option value="r407c">R-407C (GWP 1,624)</option>
+                      <option value="r404a">R-404A (GWP 3,943)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s1_refrigerantKg" class="form-label fw-semibold">Amount Recharged / Leaked (kg)</label>
+                    <input type="number" id="s1_refrigerantKg" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vm-calc-nav">
+              <button type="button" class="btn btn-vm-outline" data-calc-prev>← Previous</button>
+              <button type="button" class="btn btn-vm-primary" data-calc-next>Next: Scope 2 Electricity →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Scope 2 -->
+          <div id="calc-step-3" class="vm-calc-panel d-none">
+            <div class="mb-4">
+              <span class="vm-scope-chip vm-scope-chip--2 mb-2">Scope 2 • Purchased Electricity</span>
+              <h2 class="h4 fw-bold mb-1" style="color: var(--vm-green-900);">Step 3: Purchased Grid Electricity &amp; Renewables</h2>
+              <p class="vm-hint mb-0">
+                Use total billed electricity units from your DISCOM utility bills across offices, factories, and warehouses.
+              </p>
+            </div>
+
+            <div class="vm-subcard">
+              <div class="row g-3">
+                <div class="col-md-8">
+                  <label for="s2_gridElectricity" class="form-label fw-semibold">Total Grid Electricity Purchased</label>
+                  <input type="number" id="s2_gridElectricity" class="form-control" min="0" step="any" placeholder="e.g., 50000" />
+                  <div class="vm-hint mt-1">Used for <strong>Location-based Scope 2</strong> (standard BRSR reporting) via CEA weighted average factor.</div>
+                </div>
+                <div class="col-md-4">
+                  <label for="s2_gridUnit" class="form-label fw-semibold">Unit</label>
+                  <select id="s2_gridUnit" class="form-select">
+                    <option value="kwh">kWh (Units)</option>
+                    <option value="mwh">MWh (×1,000 kWh)</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="s2_greenPowerKwh" class="form-label fw-semibold">
+                    Contracted Green Power / Open Access / RECs (<span data-s2-unit-label>kWh</span>)
+                    <span class="vm-hint fw-normal">(optional)</span>
+                  </label>
+                  <input type="number" id="s2_greenPowerKwh" class="form-control" min="0" step="any" placeholder="0" />
+                  <div class="vm-hint mt-1">Used to show <strong>Market-based Scope 2</strong> alongside location-based results.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="s2_solarKwh" class="form-label fw-semibold">
+                    On-site Rooftop Solar Self-Consumed (<span data-s2-unit-label>kWh</span>)
+                    <span class="vm-hint fw-normal">(optional)</span>
+                  </label>
+                  <input type="number" id="s2_solarKwh" class="form-control" min="0" step="any" placeholder="0" />
+                  <div class="vm-hint mt-1">Counts as <strong>0 Scope 2 emissions</strong>; tracked separately for renewable energy share.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vm-calc-nav">
+              <button type="button" class="btn btn-vm-outline" data-calc-prev>← Previous</button>
+              <button type="button" class="btn btn-vm-primary" data-calc-next>Next: Scope 3 Value Chain →</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Scope 3 -->
+          <div id="calc-step-4" class="vm-calc-panel d-none">
+            <div class="mb-4">
+              <span class="vm-scope-chip vm-scope-chip--3 mb-2">Scope 3 • Value Chain Emissions</span>
+              <h2 class="h4 fw-bold mb-1" style="color: var(--vm-green-900);">Step 4: Travel, Commute, Freight &amp; Waste</h2>
+              <p class="vm-hint mb-0">
+                Cover the most material Scope 3 categories for SMEs. Leave any category blank if it doesn't apply.
+              </p>
+            </div>
+
+            <div class="d-flex flex-column gap-4">
+              <!-- Business Travel -->
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Category 6: Business Travel</h3>
+                <p class="vm-hint mb-3">Enter total round-trip passenger-km (passengers × distance). Aviation factors include radiative forcing.</p>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="s3_flightDomesticPkm" class="form-label fw-semibold">Domestic Flights (pkm)</label>
+                    <input type="number" id="s3_flightDomesticPkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_flightShortPkm" class="form-label fw-semibold">Short-haul Int'l Flights (pkm)</label>
+                    <input type="number" id="s3_flightShortPkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_flightLongPkm" class="form-label fw-semibold">Long-haul Int'l Flights (pkm)</label>
+                    <input type="number" id="s3_flightLongPkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_railTravelPkm" class="form-label fw-semibold">Rail Travel (pkm)</label>
+                    <input type="number" id="s3_railTravelPkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_taxiKm" class="form-label fw-semibold">Cabs / Hired Cars (km)</label>
+                    <input type="number" id="s3_taxiKm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_hotelNights" class="form-label fw-semibold">Hotel Stays (room-nights)</label>
+                    <input type="number" id="s3_hotelNights" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Commute -->
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Category 7: Employee Commute <span class="vm-hint fw-normal">(always annual)</span></h3>
+                <p class="vm-hint mb-3">Formula: employees × avg one-way km × 2 × working days/year.</p>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label for="s3_commuteDaysPerYear" class="form-label fw-semibold">Avg Office Days / Year per Employee</label>
+                    <input type="number" id="s3_commuteDaysPerYear" class="form-control" min="0" max="366" step="1" placeholder="e.g., 220" />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s3_commuteOneWayKm" class="form-label fw-semibold">Avg One-Way Commute Distance (km)</label>
+                    <input type="number" id="s3_commuteOneWayKm" class="form-control" min="0" step="any" placeholder="e.g., 10" />
+                  </div>
+                </div>
+                <div class="row g-2">
+                  <div class="col-6 col-md-3">
+                    <label for="s3_commuteTwoWheelerCount" class="form-label small fw-semibold">Two-Wheeler (staff)</label>
+                    <input type="number" id="s3_commuteTwoWheelerCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_commutePetrolCarCount" class="form-label small fw-semibold">Petrol Car (staff)</label>
+                    <input type="number" id="s3_commutePetrolCarCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_commuteDieselCarCount" class="form-label small fw-semibold">Diesel Car (staff)</label>
+                    <input type="number" id="s3_commuteDieselCarCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_commuteEvCarCount" class="form-label small fw-semibold">EV Car (staff)</label>
+                    <input type="number" id="s3_commuteEvCarCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label for="s3_commuteAutoCount" class="form-label small fw-semibold">CNG Auto-Rickshaw (staff)</label>
+                    <input type="number" id="s3_commuteAutoCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label for="s3_commuteBusCount" class="form-label small fw-semibold">Public Bus (staff)</label>
+                    <input type="number" id="s3_commuteBusCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label for="s3_commuteMetroCount" class="form-label small fw-semibold">Metro Rail (staff)</label>
+                    <input type="number" id="s3_commuteMetroCount" class="form-control form-control-sm" min="0" step="1" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Freight -->
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Category 4: Upstream Freight &amp; Logistics</h3>
+                <p class="vm-hint mb-3">Enter <strong>tonne-km</strong> = cargo weight (tonnes) × distance shipped (km).</p>
+                <div class="row g-3">
+                  <div class="col-6 col-md-3">
+                    <label for="s3_freightRoadTkm" class="form-label fw-semibold">Road HGV (tkm)</label>
+                    <input type="number" id="s3_freightRoadTkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_freightRailTkm" class="form-label fw-semibold">Rail Freight (tkm)</label>
+                    <input type="number" id="s3_freightRailTkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_freightSeaTkm" class="form-label fw-semibold">Sea Container (tkm)</label>
+                    <input type="number" id="s3_freightSeaTkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label for="s3_freightAirTkm" class="form-label fw-semibold">Air Freight (tkm)</label>
+                    <input type="number" id="s3_freightAirTkm" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Waste & Water -->
+              <div class="vm-subcard">
+                <h3 class="vm-subcard-title">Category 5: Waste &amp; Water Supply</h3>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="s3_wasteLandfill" class="form-label fw-semibold">Waste to Landfill</label>
+                    <input type="number" id="s3_wasteLandfill" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_wasteRecycled" class="form-label fw-semibold">Recycled Waste</label>
+                    <input type="number" id="s3_wasteRecycled" class="form-control" min="0" step="any" placeholder="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="s3_wasteUnit" class="form-label fw-semibold">Waste Unit</label>
+                    <select id="s3_wasteUnit" class="form-select">
+                      <option value="tonne">tonnes</option>
+                      <option value="kg">kg</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="s3_waterSupply" class="form-label fw-semibold">Municipal / Purchased Water Supply</label>
+                    <div class="input-group">
+                      <input type="number" id="s3_waterSupply" class="form-control" min="0" step="any" placeholder="0" />
+                      <select id="s3_waterUnit" class="form-select" style="max-width: 120px;" aria-label="Water unit">
+                        <option value="m3">m³ (kL)</option>
+                        <option value="litre">litres</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vm-calc-nav">
+              <button type="button" class="btn btn-vm-outline" data-calc-prev>← Previous</button>
+              <button type="button" class="btn btn-vm-primary btn-lg" data-calc-next>Calculate Footprint →</button>
+            </div>
+          </div>
+
+          <!-- STEP 5: Results Dashboard -->
+          <div id="calc-step-5" class="vm-calc-panel d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+              <div>
+                <h2 class="h3 fw-bold mb-1" style="color: var(--vm-green-900);" id="resCompanyTitle">Your Organization</h2>
+                <p class="vm-hint mb-0" id="resMetaLine"></p>
+              </div>
+              <div class="d-flex flex-wrap gap-2 vm-no-print">
+                <button type="button" id="btnExportCsv" class="btn btn-vm-outline btn-sm">Export CSV</button>
+                <button type="button" id="btnPrintReport" class="btn btn-vm-primary btn-sm">Print / Save PDF</button>
+              </div>
+            </div>
+
+            <div id="resWarnings" class="d-none mb-4"></div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6 col-xl-3">
+                <div class="vm-kpi-card vm-kpi-card--hero">
+                  <div class="vm-kpi-label">Total Footprint</div>
+                  <div class="vm-kpi-value"><span id="resTotalTonnes">0.00</span></div>
+                  <div class="vm-kpi-sub">tCO₂e / year (location-based)</div>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="vm-kpi-card">
+                  <div class="vm-kpi-label">Scope 1 • Direct</div>
+                  <div class="vm-kpi-value"><span id="resScope1">0.00</span></div>
+                  <div class="vm-kpi-sub" id="resScope1Pct">0.0% of total</div>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="vm-kpi-card">
+                  <div class="vm-kpi-label">Scope 2 • Electricity</div>
+                  <div class="vm-kpi-value"><span id="resScope2">0.00</span></div>
+                  <div class="vm-kpi-sub" id="resScope2Pct">0.0% of total</div>
+                  <div class="vm-hint mt-1 d-none" id="resScope2MarketNote"></div>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="vm-kpi-card">
+                  <div class="vm-kpi-label">Scope 3 • Value Chain</div>
+                  <div class="vm-kpi-value"><span id="resScope3">0.00</span></div>
+                  <div class="vm-kpi-sub" id="resScope3Pct">0.0% of total</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Intensity Metrics -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="vm-subcard h-100">
+                  <div class="vm-kpi-label">Intensity per Employee (Scope 1 + 2)</div>
+                  <div class="h4 fw-bold mb-1" style="color: var(--vm-green-900);" id="resIntEmp12">—</div>
+                  <div class="vm-hint" id="resIntEmpAll">Add employee count in Step 1</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="vm-subcard h-100">
+                  <div class="vm-kpi-label">BRSR Intensity per ₹ Crore Turnover (Scope 1 + 2)</div>
+                  <div class="h4 fw-bold mb-1" style="color: var(--vm-green-900);" id="resIntRev12">—</div>
+                  <div class="vm-hint" id="resIntRevAll">Add annual turnover (₹ crore) in Step 1</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+              <div class="col-lg-5">
+                <div class="vm-subcard h-100">
+                  <h3 class="h6 fw-bold mb-3" style="color: var(--vm-green-900);">Emissions by Scope</h3>
+                  <div class="vm-chart-box">
+                    <canvas id="scopeChartCanvas" aria-label="Doughnut chart showing Scope 1, 2, and 3 share"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-7">
+                <div class="vm-subcard h-100">
+                  <h3 class="h6 fw-bold mb-3" style="color: var(--vm-green-900);">Top Emission Hotspots</h3>
+                  <div class="vm-chart-box">
+                    <canvas id="categoryChartCanvas" aria-label="Bar chart ranking emission categories"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Illustrative Equivalents -->
+            <div class="mb-4">
+              <h3 class="h6 fw-bold mb-2" style="color: var(--vm-green-900);">Illustrative Context</h3>
+              <p class="vm-hint mb-3">Approximations for intuitive communication only (avg car: 0.16591 kg CO₂e/km; Indian home: ~1,200 kWh/yr; mature tree absorption: ~22 kg CO₂/yr).</p>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="vm-equiv-item">
+                    <div class="vm-equiv-num" id="resEqCarKm">0</div>
+                    <div class="small text-muted">km driven by an average petrol car</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="vm-equiv-item">
+                    <div class="vm-equiv-num" id="resEqHomes">0.0</div>
+                    <div class="small text-muted">Indian households' annual electricity</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="vm-equiv-item">
+                    <div class="vm-equiv-num" id="resEqTrees">0</div>
+                    <div class="small text-muted">mature trees absorbing CO₂ for 1 year</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="mb-4">
+              <h3 class="h5 fw-bold mb-3" style="color: var(--vm-green-900);">Actionable Reduction Recommendations</h3>
+              <div id="resRecommendations" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            <!-- Breakdown Table -->
+            <div class="mb-4">
+              <h3 class="h5 fw-bold mb-3" style="color: var(--vm-green-900);">Detailed Line-Item Breakdown</h3>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Scope</th>
+                      <th>Category</th>
+                      <th>Activity</th>
+                      <th class="text-end">Annual Qty</th>
+                      <th class="text-end">Factor (kg/unit)</th>
+                      <th class="text-end">tCO₂e/yr</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resBreakdownBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Methodology Footer -->
+            <div class="vm-subcard">
+              <h3 class="h6 fw-bold mb-1" style="color: var(--vm-green-900);">Methodology &amp; Sources</h3>
+              <p class="vm-hint mb-0" id="resMethodMeta"></p>
+            </div>
+
+            <div class="vm-calc-nav vm-no-print">
+              <button type="button" class="btn btn-vm-outline" data-calc-prev>← Edit Inputs</button>
+              <a href="./offsetting.html" class="btn btn-vm-primary">Explore Offsetting Options →</a>
+            </div>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -39,6 +645,10 @@
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="./js/layout.js" defer></script>
+  <script src="./js/emission-factors.js" defer></script>
+  <script src="./js/calculator-engine.js" defer></script>
+  <script src="./js/calculator-ui.js" defer></script>
 </body>
 </html>
