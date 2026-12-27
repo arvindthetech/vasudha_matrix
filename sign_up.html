@@ -3,199 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Create or update your Vasudha Matrix business profile to save carbon reports and track progress over time." />
+  <meta name="description" content="Complete or update your Vasudha Matrix business profile to save carbon reports and track progress over time." />
   <title>Business Profile | Vasudha Matrix</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=2" />
 </head>
 <body class="vm-auth-bg">
-  <div id="site-header"></div>
+  <header class="vm-auth-topbar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="vm-brand" href="./index.html" aria-label="Vasudha Matrix home">
+        <img src="./assets/favicon.svg" alt="" class="vm-brand-mark" width="32" height="32" />
+        <span>Vasudha Matrix</span>
+      </a>
+      <a href="./dashboard.html" class="vm-auth-back" id="profileBackLink">← Back to Home</a>
+    </div>
+  </header>
 
-  <main>
-    <section class="vm-auth-section">
-      <div class="container">
-        <div class="vm-auth-card">
-          <div class="text-center mb-4">
-            <h1 id="profileHeading">Create Business Account</h1>
-            <p class="mb-0" style="color: var(--vm-text-muted);">
-              Sign in with Google and save your company profile to track emissions year over year.
-            </p>
-          </div>
+  <main class="vm-auth-section">
+    <div class="container">
+      <!-- Signed-out prompt: clean single CTA instead of exposing the full form prematurely -->
+      <div id="profileSignedOutCard" class="vm-auth-card vm-auth-card--narrow text-center d-none">
+        <img src="./assets/favicon.svg" alt="" width="44" height="44" class="rounded-3 mb-3" />
+        <h1 class="mb-2">Set up your business profile</h1>
+        <p class="mb-4 small" style="color: var(--vm-text-muted);">
+          Continue with Google to save your company details and track emissions over time.
+        </p>
 
-          <div id="profileAuthBar" class="vm-form-notice p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span id="profileAuthText">Sign in with your Google Account to save this profile.</span>
-            <button type="button" id="btnProfileGoogle" class="btn btn-vm-google btn-sm d-inline-flex align-items-center gap-2">
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.84z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
-                <path fill="#FBBC05" d="M5.29 14.29a7.17 7.17 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4.01-3.1z"/>
-                <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
-              </svg>
-              <span>Sign in with Google</span>
-            </button>
-          </div>
-          <div id="profileAuthFallback"></div>
+        <button type="button" id="btnProfileGoogle" class="btn btn-vm-google btn-lg w-100">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.84z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.29 14.29a7.17 7.17 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4.01-3.1z"/>
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
-          <form id="companyProfileForm" novalidate>
-            <div class="row g-3">
-              <div class="col-12">
-                <div class="form-floating">
-                  <input type="text" class="form-control" name="company_name" id="company_name" maxlength="150" placeholder="Example Pvt. Ltd." required />
-                  <label for="company_name">Company Name</label>
-                  <div class="invalid-feedback">Please enter your company name.</div>
-                </div>
-              </div>
+        <div id="profileAuthFallback"></div>
+        <div id="profileAuthError" class="alert alert-danger d-none small text-start mt-3 mb-0" role="alert"></div>
 
-              <div class="col-md-5">
-                <div class="form-floating">
-                  <input type="tel" class="form-control" name="phone_no" id="phone_no" maxlength="30" placeholder="+91 98765 43210" autocomplete="tel" />
-                  <label for="phone_no">Contact Number</label>
-                </div>
-              </div>
-
-              <div class="col-md-7">
-                <div class="form-floating">
-                  <input type="email" class="form-control" name="email" id="email" maxlength="320" placeholder="name@company.com" autocomplete="email" readonly />
-                  <label for="email">Google Account Email</label>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <input type="date" class="form-control" id="estd" name="estd" />
-                  <label for="estd">Established Date</label>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <select class="form-select" id="company_type" name="company_type">
-                    <option value="">Select Type</option>
-                    <option value="startup">Startup</option>
-                    <option value="small_business">Small Business / MSME</option>
-                    <option value="mid_enterprise">Mid-size Enterprise</option>
-                    <option value="large_enterprise">Large Enterprise</option>
-                    <option value="other">Other</option>
-                  </select>
-                  <label for="company_type">Company Type</label>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <select class="form-select" id="sector" name="sector">
-                    <option value="">Select Sector</option>
-                    <option value="IT / Services">IT / Services</option>
-                    <option value="Manufacturing">Manufacturing</option>
-                    <option value="Retail / E-commerce">Retail / E-commerce</option>
-                    <option value="Logistics / Transport">Logistics / Transport</option>
-                    <option value="Hospitality / Food">Hospitality / Food</option>
-                    <option value="Healthcare">Healthcare</option>
-                    <option value="Education">Education</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <label for="sector">Industry Sector</label>
-                </div>
-              </div>
-
-              <div class="col-12">
-                <label for="inputAddress" class="form-label fw-semibold">Street Address</label>
-                <input type="text" class="form-control" id="inputAddress" maxlength="250" name="address" placeholder="Office / Building address" autocomplete="street-address" />
-              </div>
-
-              <div class="col-md-5">
-                <label for="inputCity" class="form-label fw-semibold">City</label>
-                <input type="text" class="form-control" id="inputCity" maxlength="100" name="city" placeholder="City" autocomplete="address-level2" />
-              </div>
-
-              <div class="col-md-4">
-                <label for="inputState" class="form-label fw-semibold">State / UT</label>
-                <select id="inputState" name="state" class="form-select">
-                  <option value="">Choose...</option>
-                  <option>Andhra Pradesh</option>
-                  <option>Arunachal Pradesh</option>
-                  <option>Assam</option>
-                  <option>Bihar</option>
-                  <option>Chhattisgarh</option>
-                  <option>Goa</option>
-                  <option>Gujarat</option>
-                  <option>Haryana</option>
-                  <option>Himachal Pradesh</option>
-                  <option>Jharkhand</option>
-                  <option>Karnataka</option>
-                  <option>Kerala</option>
-                  <option>Madhya Pradesh</option>
-                  <option>Maharashtra</option>
-                  <option>Manipur</option>
-                  <option>Meghalaya</option>
-                  <option>Mizoram</option>
-                  <option>Nagaland</option>
-                  <option>Odisha</option>
-                  <option>Punjab</option>
-                  <option>Rajasthan</option>
-                  <option>Sikkim</option>
-                  <option>Tamil Nadu</option>
-                  <option>Telangana</option>
-                  <option>Tripura</option>
-                  <option>Uttar Pradesh</option>
-                  <option>Uttarakhand</option>
-                  <option>West Bengal</option>
-                  <option>Andaman and Nicobar Islands</option>
-                  <option>Chandigarh</option>
-                  <option>Dadra and Nagar Haveli and Daman and Diu</option>
-                  <option>Delhi</option>
-                  <option>Jammu and Kashmir</option>
-                  <option>Ladakh</option>
-                  <option>Lakshadweep</option>
-                  <option>Puducherry</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <label for="inputZip" class="form-label fw-semibold">PIN Code</label>
-                <input type="text" class="form-control" id="inputZip" name="pin_code" maxlength="6" placeholder="110021" inputmode="numeric" pattern="[0-9]{6}" autocomplete="postal-code" />
-                <div class="invalid-feedback">Enter a 6-digit PIN code.</div>
-              </div>
-            </div>
-
-            <div id="profileStatus" class="alert d-none small mt-4 mb-0" role="status"></div>
-
-            <div class="d-flex flex-wrap gap-2 mt-4">
-              <button type="submit" id="btnSaveProfile" class="btn btn-vm-primary">Save Business Profile</button>
-              <a href="./dashboard.html" class="btn btn-vm-outline ms-auto">Go to Dashboard</a>
-            </div>
-          </form>
-        </div>
+        <p class="vm-hint mt-4 mb-0">
+          Prefer to explore first? <a href="./calculator.html" class="fw-semibold" style="color: var(--vm-green-800);">Open Calculator</a>
+        </p>
       </div>
-    </section>
+
+      <!-- Signed-in Business Profile Form: consistent compact top-aligned labels -->
+      <div id="profileFormCard" class="vm-auth-card d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+          <div>
+            <h1 class="mb-1">Business Profile</h1>
+            <p class="vm-hint mb-0">Your company details appear on saved reports and your dashboard.</p>
+          </div>
+          <span class="vm-auth-chip" id="profileEmailChip">Signed in</span>
+        </div>
+
+        <form id="companyProfileForm" novalidate>
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label for="company_name" class="form-label">Company Name</label>
+              <input type="text" class="form-control" name="company_name" id="company_name" maxlength="150" placeholder="e.g., GreenCraft Solutions Pvt. Ltd." required />
+              <div class="invalid-feedback">Please enter your company name.</div>
+            </div>
+
+            <div class="col-md-5">
+              <label for="phone_no" class="form-label">Contact Number <span class="vm-hint fw-normal">(optional)</span></label>
+              <input type="tel" class="form-control" name="phone_no" id="phone_no" maxlength="30" placeholder="+91 98765 43210" autocomplete="tel" />
+            </div>
+
+            <div class="col-md-4">
+              <label for="sector" class="form-label">Industry Sector</label>
+              <select class="form-select" id="sector" name="sector">
+                <option value="">Select sector</option>
+                <option value="IT / Services">IT / Services</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Retail / E-commerce">Retail / E-commerce</option>
+                <option value="Logistics / Transport">Logistics / Transport</option>
+                <option value="Hospitality / Food">Hospitality / Food</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="company_type" class="form-label">Company Size</label>
+              <select class="form-select" id="company_type" name="company_type">
+                <option value="">Select type</option>
+                <option value="startup">Startup</option>
+                <option value="small_business">Small Business / MSME</option>
+                <option value="mid_enterprise">Mid-size Enterprise</option>
+                <option value="large_enterprise">Large Enterprise</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="estd" class="form-label">Established <span class="vm-hint fw-normal">(optional)</span></label>
+              <input type="date" class="form-control" id="estd" name="estd" />
+            </div>
+
+            <div class="col-12 pt-2">
+              <hr class="my-1" style="border-color: var(--vm-border);" />
+            </div>
+
+            <div class="col-12">
+              <label for="inputAddress" class="form-label">Office Address <span class="vm-hint fw-normal">(optional)</span></label>
+              <input type="text" class="form-control" id="inputAddress" maxlength="250" name="address" placeholder="Building, street, or industrial area" autocomplete="street-address" />
+            </div>
+
+            <div class="col-md-5">
+              <label for="inputCity" class="form-label">City</label>
+              <input type="text" class="form-control" id="inputCity" maxlength="100" name="city" placeholder="e.g., New Delhi" autocomplete="address-level2" />
+            </div>
+
+            <div class="col-md-4">
+              <label for="inputState" class="form-label">State / UT</label>
+              <select id="inputState" name="state" class="form-select">
+                <option value="">Choose state</option>
+                <option>Andhra Pradesh</option>
+                <option>Arunachal Pradesh</option>
+                <option>Assam</option>
+                <option>Bihar</option>
+                <option>Chhattisgarh</option>
+                <option>Goa</option>
+                <option>Gujarat</option>
+                <option>Haryana</option>
+                <option>Himachal Pradesh</option>
+                <option>Jharkhand</option>
+                <option>Karnataka</option>
+                <option>Kerala</option>
+                <option>Madhya Pradesh</option>
+                <option>Maharashtra</option>
+                <option>Manipur</option>
+                <option>Meghalaya</option>
+                <option>Mizoram</option>
+                <option>Nagaland</option>
+                <option>Odisha</option>
+                <option>Punjab</option>
+                <option>Rajasthan</option>
+                <option>Sikkim</option>
+                <option>Tamil Nadu</option>
+                <option>Telangana</option>
+                <option>Tripura</option>
+                <option>Uttar Pradesh</option>
+                <option>Uttarakhand</option>
+                <option>West Bengal</option>
+                <option>Andaman and Nicobar Islands</option>
+                <option>Chandigarh</option>
+                <option>Dadra and Nagar Haveli and Daman and Diu</option>
+                <option>Delhi</option>
+                <option>Jammu and Kashmir</option>
+                <option>Ladakh</option>
+                <option>Lakshadweep</option>
+                <option>Puducherry</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label for="inputZip" class="form-label">PIN Code</label>
+              <input type="text" class="form-control" id="inputZip" name="pin_code" maxlength="6" placeholder="110021" inputmode="numeric" pattern="[0-9]{6}" autocomplete="postal-code" />
+              <div class="invalid-feedback">Enter a 6-digit PIN.</div>
+            </div>
+          </div>
+
+          <div id="profileStatus" class="alert d-none small mt-4 mb-0" role="status"></div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top" style="border-color: var(--vm-border) !important;">
+            <a href="./dashboard.html" class="btn btn-vm-ghost">Cancel</a>
+            <button type="submit" id="btnSaveProfile" class="btn btn-vm-primary px-4">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
-  <div id="site-footer"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
-  <script src="./js/layout.js" defer></script>
   <script type="module">
     import { auth, onAuthStateChanged, signInWithGoogle, ensureUserProfile, getUserProfile } from "./js/firebase-client.js";
 
+    const signedOutCard = document.getElementById("profileSignedOutCard");
+    const formCard = document.getElementById("profileFormCard");
+    const backLink = document.getElementById("profileBackLink");
+    const emailChip = document.getElementById("profileEmailChip");
     const form = document.getElementById("companyProfileForm");
-    const authText = document.getElementById("profileAuthText");
     const authBtn = document.getElementById("btnProfileGoogle");
+    const authErr = document.getElementById("profileAuthError");
     const fallbackEl = document.getElementById("profileAuthFallback");
     const statusEl = document.getElementById("profileStatus");
     const saveBtn = document.getElementById("btnSaveProfile");
-    const heading = document.getElementById("profileHeading");
 
     function showStatus(msg, type = "success") {
       statusEl.textContent = msg;
       statusEl.className = `alert alert-${type} small mt-4 mb-0`;
     }
 
-    function fillFields(profile, user) {
-      document.getElementById("email").value = user?.email || profile?.email || "";
+    function fillFields(profile) {
       if (!profile) return;
       document.getElementById("company_name").value = profile.companyName || "";
       document.getElementById("phone_no").value = profile.phone || "";
@@ -210,27 +215,35 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        heading.textContent = "Business Profile";
-        authText.textContent = `Signed in as ${user.email}`;
-        authBtn.classList.add("d-none");
+        signedOutCard.classList.add("d-none");
+        formCard.classList.remove("d-none");
+        emailChip.textContent = user.email || "Signed in";
+        backLink.href = "./dashboard.html";
+        backLink.textContent = "← Back to Dashboard";
         try {
           const existing = await getUserProfile(user.uid);
-          fillFields(existing, user);
-        } catch (err) {
+          fillFields(existing);
+        } catch {
           showStatus("Signed in, but could not load existing profile.", "warning");
         }
       } else {
-        heading.textContent = "Create Business Account";
-        authText.textContent = "Sign in with Google to save your business profile.";
-        authBtn.classList.remove("d-none");
+        formCard.classList.add("d-none");
+        signedOutCard.classList.remove("d-none");
+        backLink.href = "./index.html";
+        backLink.textContent = "← Back to Home";
       }
     });
 
     authBtn.addEventListener("click", async () => {
+      authBtn.disabled = true;
+      authErr.classList.add("d-none");
       try {
         await signInWithGoogle(fallbackEl);
       } catch (err) {
-        showStatus(err?.message || "Google sign-in failed.", "danger");
+        authErr.textContent = err?.message || "Google sign-in failed.";
+        authErr.classList.remove("d-none");
+      } finally {
+        authBtn.disabled = false;
       }
     });
 
@@ -259,10 +272,10 @@
           state: document.getElementById("inputState").value,
           pinCode: document.getElementById("inputZip").value,
         });
-        showStatus("Business profile saved! Redirecting to dashboard…", "success");
+        showStatus("Profile saved! Redirecting to dashboard…", "success");
         setTimeout(() => {
           window.location.href = "./dashboard.html";
-        }, 700);
+        }, 650);
       } catch (err) {
         showStatus(err?.message || "Could not save profile. Please try again.", "danger");
       } finally {

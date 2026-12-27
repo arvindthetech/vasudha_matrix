@@ -228,12 +228,15 @@ el("btnDashGoogle")?.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  const headerActions = el("dashHeaderActions");
   if (user) {
     el("dashSignedOut").classList.add("d-none");
     el("dashContent").classList.remove("d-none");
+    headerActions?.classList.remove("d-none");
     await loadDashboard(user);
   } else {
     el("dashSignedOut").classList.remove("d-none");
     el("dashContent").classList.add("d-none");
+    headerActions?.classList.add("d-none");
   }
 });

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=2" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -23,7 +23,7 @@
             <h1>Company Sustainability Dashboard</h1>
             <p id="dashSubtitle">Track saved carbon footprint reports, compare financial years, and manage offsetting plans.</p>
           </div>
-          <div class="d-flex flex-wrap gap-2">
+          <div id="dashHeaderActions" class="d-flex flex-wrap gap-2 d-none">
             <a href="./calculator.html" class="btn btn-vm-primary btn-sm">+ New Calculation</a>
             <a href="./sign_up.html" class="btn btn-vm-outline btn-sm">Edit Profile</a>
           </div>
@@ -35,18 +35,18 @@
       <div class="container">
         <!-- Signed-out prompt -->
         <div id="dashSignedOut" class="vm-placeholder-card d-none">
-          <h2 class="h4 fw-bold mb-2" style="color: var(--vm-green-900);">Sign in to view your saved history</h2>
-          <p class="mb-4" style="color: var(--vm-text-muted);">
-            Sign in with Google to access your company profile, saved carbon footprint reports, and year-over-year comparisons.
+          <h2 class="h4 fw-bold mb-2">Sign in to view your dashboard</h2>
+          <p class="mb-4 small" style="color: var(--vm-text-muted);">
+            Continue with Google to access your company profile, saved carbon footprint reports, and year-over-year comparisons.
           </p>
-          <button type="button" id="btnDashGoogle" class="btn btn-vm-google d-inline-flex align-items-center gap-2 px-4 py-2">
+          <button type="button" id="btnDashGoogle" class="btn btn-vm-google btn-lg px-4">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.84z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
               <path fill="#FBBC05" d="M5.29 14.29a7.17 7.17 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4.01-3.1z"/>
               <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
             </svg>
-            <span>Sign in with Google</span>
+            <span>Continue with Google</span>
           </button>
           <div id="dashAuthFallback"></div>
         </div>
@@ -143,6 +143,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="./js/layout.js" defer></script>
-  <script type="module" src="./js/dashboard-ui.js"></script>
+  <script type="module" src="./js/dashboard-ui.js?v=2"></script>
 </body>
 </html>

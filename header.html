@@ -1,17 +1,12 @@
 <header>
   <nav class="navbar navbar-expand-lg vm-navbar" aria-label="Main navigation">
     <div class="container">
-      <a class="navbar-brand" href="./index.html" aria-label="Vasudha Matrix home">
-        <img
-          src="./assets/logo.webp"
-          alt="Vasudha Matrix logo"
-          class="vm-logo"
-          width="480"
-          height="251"
-        />
+      <a class="navbar-brand vm-brand" href="./index.html" aria-label="Vasudha Matrix home">
+        <img src="./assets/favicon.svg" alt="" class="vm-brand-mark" width="32" height="32" />
+        <span>Vasudha Matrix</span>
       </a>
       <button
-        class="navbar-toggler"
+        class="navbar-toggler border-0"
         type="button"
         data-bs-toggle="collapse"
         data-bs-target="#vmNavbarNav"
@@ -39,12 +34,9 @@
             <a class="nav-link vm-nav-link" data-page="what_we_do.html" href="./what_we_do.html">What We Do</a>
           </li>
 
-          <!-- Signed-out actions -->
+          <!-- Signed-out action: single clean Sign In button -->
           <li class="nav-item ms-lg-2 mt-2 mt-lg-0" data-auth-guest>
-            <a class="btn btn-vm-outline btn-sm px-3" data-page="sign_in.html" href="./sign_in.html">Sign In</a>
-          </li>
-          <li class="nav-item mt-2 mt-lg-0" data-auth-guest>
-            <a class="btn btn-vm-primary btn-sm px-3" data-page="sign_up.html" href="./sign_up.html">Sign Up</a>
+            <a class="btn btn-vm-primary btn-sm px-3" data-page="sign_in.html" href="./sign_in.html">Sign In</a>
           </li>
 
           <!-- Signed-in actions -->
@@ -52,7 +44,7 @@
             <a class="btn btn-vm-primary btn-sm px-3" data-page="dashboard.html" href="./dashboard.html">Dashboard</a>
           </li>
           <li class="nav-item mt-2 mt-lg-0 d-none" data-auth-user>
-            <button type="button" class="btn btn-vm-outline btn-sm px-3" data-auth-logout>Sign Out</button>
+            <button type="button" class="btn btn-vm-ghost btn-sm px-3" data-auth-logout>Sign Out</button>
           </li>
         </ul>
       </div>

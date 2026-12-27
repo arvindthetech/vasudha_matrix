@@ -274,6 +274,11 @@
     const scopeControls = el("scopeSelectionWrap");
     const manualWrap = el("manualInputWrap");
     const mktWrap = el("marketBasedToggleWrap");
+    const manualToggleBtn = el("btnToggleManual");
+
+    if (manualToggleBtn) {
+      manualToggleBtn.classList.toggle("d-none", !linkedResult);
+    }
 
     if (linkedResult && !useManualMode) {
       linkedBanner?.classList.remove("d-none");
